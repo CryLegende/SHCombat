@@ -1,0 +1,41 @@
+name: SHCombat
+version: '${project.version}'
+main: org.Cry_Legende.sHCombat.SHCombat
+api-version: '1.21'
+author: Cry_Legende
+description: "Mode combat de l'arène : délai de combat, interdits pendant le combat et sanctions de la déconnexion en combat."
+# L'état des combats est partagé sans verrou entre les fils qui reçoivent les coups.
+folia-supported: true
+softdepend:
+  - WorldGuard
+  - PlaceholderAPI
+
+commands:
+  shcombat:
+    description: Administration de SHCombat.
+    usage: /<command> <info|reset|end|reload>
+
+permissions:
+  shcombat.admin:
+    description: Toutes les sous-commandes de /shcombat.
+    default: op
+    children:
+      shcombat.admin.info: true
+      shcombat.admin.reset: true
+      shcombat.admin.end: true
+      shcombat.admin.reload: true
+  shcombat.admin.info:
+    description: Voir le combat, les fautes et la protection d'un joueur (/shcombat info).
+    default: op
+  shcombat.admin.reset:
+    description: Remettre à zéro les fautes d'un joueur (/shcombat reset).
+    default: op
+  shcombat.admin.end:
+    description: Sortir un joueur du combat (/shcombat end).
+    default: op
+  shcombat.admin.reload:
+    description: Relire config.yml et messages.yml (/shcombat reload).
+    default: op
+  shcombat.bypass:
+    description: Jamais mis en combat.
+    default: op

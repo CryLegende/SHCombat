@@ -1,0 +1,72 @@
+# Textes de SHCombat. Codes couleur avec & (et &#rrggbb). Un texte vide ("") n'est pas envoyé.
+
+# Entrée en combat. {adversaire} : le joueur qui a frappé ou qui a été frappé.
+entree-combat: "&7&l« &6&lSH &8&l» &7En &6combat &7avec &6{adversaire}&7, ne partez pas !"
+
+# Barre d'action. {temps} : secondes restantes, {secondes} : le mot seconde ou secondes ci-dessous.
+barre:
+  en-combat: "&7&l« &6En combat &fdurant encore &6{temps} {secondes} &8&l»"
+  fin: "&7&l« &fVous n'êtes plus en combat &8&l»"
+  seconde: "seconde"
+  secondes: "secondes"
+
+# Fin du combat, dans le chat.
+fin-combat:
+  # Fin du délai
+  delai: "&7&l« &a&lSH &8&l» &7Vous n'êtes &aplus en combat&7."
+  # Mort du dernier adversaire
+  adversaire-mort: "&7&l« &a&lSH &8&l» &7Vous n'êtes &aplus en combat&7."
+  # Mort du joueur
+  mort: ""
+  # Le joueur a quitté les mondes de combat
+  hors-monde: ""
+  # /shcombat end
+  staff: "&7&l« &e&lSH &8&l» &7Le staff vous a &esorti du combat&7."
+
+# Refus pendant le combat, au plus un message de chaque sorte toutes les 'combat.rappel-secondes'.
+refus:
+  # {commande} : la commande tapée, sans ses arguments
+  commande: "&7&l« &c&lSH &8&l» &7La commande &c/{commande} &7est bloquée en combat."
+  vol: "&7&l« &c&lSH &8&l» &7Vous ne pouvez pas &cvoler &7en combat."
+  # {effet} : nom de l'effet, dans la langue du joueur
+  effet: "&7&l« &c&lSH &8&l» &7L'effet &c{effet} &7est interdit en combat."
+  zone: "&7&l« &c&lSH &8&l» &7Pas de &czone sans combat &7pendant un combat."
+  teleportation: "&7&l« &c&lSH &8&l» &7Pas de &ctéléportation &7hors du combat."
+
+# Déconnexion en combat.
+deconnexion:
+  # Message de mort du joueur tué en partant, affiché selon la règle showDeathMessages du monde. {joueur}
+  message-mort: "&c{joueur} &7s'est déconnecté en combat."
+  # Envoyé à ses adversaires encore connectés quand il est tué en partant. {joueur}
+  adversaires: "&7&l« &6&lSH &8&l» &6{joueur} &7a quitté le combat : il est &6mort&7."
+  # Envoyé à ses adversaires quand il n'est pas tué (deconnexion.tuer à false). {joueur}
+  adversaires-sans-mort: "&7&l« &6&lSH &8&l» &6{joueur} &7a quitté le combat."
+
+# Protection des nouveaux joueurs.
+nouveaux-joueurs:
+  # Au joueur qui frappe un nouveau joueur protégé
+  protege: "&7&l« &c&lSH &8&l» &7Ce joueur vient d'arriver, il est encore &cprotégé&7."
+  # Au nouveau joueur qui frappe un joueur
+  fin-attaque: "&7&l« &6&lSH &8&l» &7Vous avez frappé : votre &6protection &7est finie."
+  # Au nouveau joueur quand sa protection se termine, s'il est dans un monde de combat
+  fin-delai: "&7&l« &e&lSH &8&l» &7Votre &eprotection &7de nouveau joueur est finie."
+
+# /shcombat
+commande:
+  # {liste} : les sous-commandes permises au joueur qui tape la commande
+  usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shcombat {liste}"
+  permission: "&7&l« &c&lSH &8&l» &7Vous n'avez &cpas la permission&7."
+  joueur-inconnu: "&7&l« &c&lSH &8&l» &7Joueur &c{joueur} &7inconnu."
+  # {temps} : secondes restantes
+  info-en-combat: "&7&l« &e&lSH &8&l» &e{joueur} &7est en combat, encore &e{temps} s&7."
+  # {adversaires} : adversaires, séparés par des virgules
+  info-adversaires: "&7&l« &e&lSH &8&l» &7Contre : &e{adversaires}&7."
+  info-hors-combat: "&7&l« &e&lSH &8&l» &e{joueur} &7n'est pas en combat."
+  info-fautes: "&7&l« &e&lSH &8&l» &7Déconnexions en combat : &e{fautes}&7."
+  info-protection: "&7&l« &e&lSH &8&l» &7Protection de nouveau joueur : encore &e{temps} s&7."
+  reset: "&7&l« &a&lSH &8&l» &a{joueur} &7: fautes à &a0 &7(avant : &a{fautes}&7)."
+  end: "&7&l« &a&lSH &8&l» &a{joueur} &7n'est plus en combat."
+  end-hors-combat: "&7&l« &c&lSH &8&l» &c{joueur} &7n'est pas en combat."
+  recharge: "&7&l« &a&lSH &8&l» &7SHCombat &arechargé&7."
+  # {fichier}, {erreur}
+  recharge-erreur: "&7&l« &c&lSH &8&l» &c{fichier} &7invalide, rien n'a changé : &c{erreur}"

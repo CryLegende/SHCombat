@@ -1,0 +1,119 @@
+# SHCombat
+#
+# Mode combat. Un joueur qui frappe un autre joueur, ou qui est frappé par lui, dans un monde de 'mondes', passe en
+# combat pour 'duree-secondes' ; le délai repart à chaque coup. Le temps restant s'affiche dans la barre d'action. Le
+# combat finit à la fin du délai, à la mort du joueur, à la mort de son dernier adversaire ou quand il quitte les mondes
+# de combat. Pendant le combat : commandes bloquées (sauf celles de 'combat.commandes-permises'), vol coupé, effets
+# interdits refusés, pas d'entrée dans une zone sans combat (région WorldGuard au drapeau pvp refusé), pas de
+# téléportation vers un lieu sans combat. Se déconnecter en combat tue le joueur et ajoute une faute à son compteur ;
+# chaque faute lance les commandes de son palier ('deconnexion.paliers'). Un nouveau joueur est protégé quelques secondes.
+#
+# Commandes (la console peut les utiliser) :
+#   /shcombat info <joueur>    Combat en cours (temps restant, adversaires), fautes et protection d'un joueur.
+#   /shcombat reset <joueur>   Remet à zéro le compteur de fautes d'un joueur, connecté ou non.
+#   /shcombat end <joueur>     Sort un joueur du combat (par exemple avant de le téléporter).
+#   /shcombat reload           Relit config.yml et messages.yml. Un fichier invalide ne change rien : le message donne
+#                              le fichier et l'erreur. Les combats en cours et fautes.yml ne sont pas touchés. Tout
+#                              s'applique sans redémarrage.
+#
+# Permissions :
+#   shcombat.admin             Toutes les sous-commandes de /shcombat (op).
+#   shcombat.admin.info        /shcombat info (op).
+#   shcombat.admin.reset       /shcombat reset (op).
+#   shcombat.admin.end         /shcombat end (op).
+#   shcombat.admin.reload      /shcombat reload (op).
+#   shcombat.bypass            Jamais mis en combat (op).
+#
+# Placeholders (avec PlaceholderAPI) :
+#   %shcombat_en_combat%       oui en combat, non sinon.
+#   %shcombat_temps%           Secondes de combat restantes (0 hors combat).
+#
+# Les textes sont dans messages.yml. Les fautes de chaque joueur sont dans fautes.yml, écrit par le plugin : ne pas le
+# modifier serveur allumé (utiliser /shcombat reset).
+
+# Mondes où le combat existe. Ailleurs, personne n'est mis en combat.
+mondes:
+  - arena
+
+# Durée du combat, en secondes. Le délai repart à chaque coup.
+duree-secondes: 15
+
+# Sous cette moyenne de TPS (dernière minute), plus personne n'est mis en combat. 0 = toujours.
+tps-minimum: 15
+
+# Ce qui met en combat. Les deux joueurs (celui qui frappe et celui qui est frappé) passent en combat.
+mise-en-combat:
+  # Coup direct (épée, hache, poing).
+  coups: true
+  # Projectile lancé par un joueur (flèche, trident, boule de neige, potion jetée, charge de vent...).
+  projectiles: true
+  # Projectiles qui ne mettent jamais en combat (identifiants du jeu).
+  projectiles-ignores:
+    - ender_pearl
+  # Hameçon d'une canne à pêche.
+  canne-a-peche: true
+  # Animal apprivoisé (loup...) qui attaque pour son maître : le maître passe en combat.
+  animaux: false
+  # TNT allumée par un joueur.
+  tnt: false
+  # Un joueur touché par son propre projectile.
+  soi-meme: false
+
+# Interdits pendant le combat.
+combat:
+  # Commandes encore possibles en combat, sans le /, telles que le joueur les tape (un préfixe comme minecraft: est
+  # ignoré). Toutes les autres sont refusées.
+  commandes-permises:
+    - msg
+    - tell
+    - r
+  # Vol coupé à l'entrée en combat et refusé ensuite. La chute qui suit l'arrêt du vol ne fait pas de dégâts.
+  couper-vol: true
+  # Effets refusés en combat (potion bue ou jetée, effet donné) ; ceux déjà actifs sont retirés à l'entrée en combat.
+  # Une potion qui donne l'un de ces effets ne se boit pas : le joueur la garde.
+  effets-interdits:
+    - invisibility
+  # Zones sans combat : régions WorldGuard dont le drapeau pvp est refusé. Un joueur en combat qui essaie d'y entrer est
+  # repoussé. Sans WorldGuard, il n'y a pas de zone sans combat.
+  zones-sans-combat:
+    actif: true
+    # Force du recul, vers l'arrière (environ 1 = 4 blocs).
+    recul: 1.5
+    # Petit saut donné avec le recul.
+    recul-hauteur: 0.2
+  # Téléportation refusée en combat quand elle mène dans une zone sans combat ou hors des mondes de combat, sauf pour les
+  # causes ci-dessous. Causes possibles : plugin, unknown, command, ender_pearl, consumable_effect (fruit de chorus),
+  # nether_portal, end_portal, end_gateway, spectate, dismount, exit_bed.
+  teleportations:
+    actif: true
+    causes-permises:
+      - plugin
+      - unknown
+  # Délai, en secondes, entre deux messages de refus de même sorte envoyés à un joueur.
+  rappel-secondes: 30
+
+# Barre d'action : temps restant pendant le combat (une mise à jour par seconde), puis la fin du combat.
+barre-action: true
+
+# Déconnexion en combat.
+deconnexion:
+  # Le joueur est tué en partant. Il garde ou perd ses objets selon les règles du monde (règle keepInventory).
+  tuer: true
+  # Une expulsion (/kick, sanction) compte aussi comme une déconnexion en combat. Un arrêt du serveur ne compte jamais.
+  punir-expulsion: false
+  # Commandes lancées par la console à chaque déconnexion en combat, avant celles du palier.
+  # {joueur} : pseudo, {fautes} : nombre de fautes avec celle-ci, {adversaire} : dernier adversaire.
+  commandes:
+    - "say {joueur} s'est déconnecté en combat ({fautes} faute(s))."
+  # Paliers de sanctions selon le nombre de fautes. Un palier vaut à partir de son nombre de fautes et jusqu'au palier
+  # suivant ; le dernier palier vaut aussi pour toutes les fautes au-delà. Sous le premier palier, seules les commandes
+  # ci-dessus sont lancées. Mêmes variables que plus haut.
+  paliers:
+    - a-partir-de: 3
+      commandes:
+        - "ban {joueur} Déconnexions en combat répétées"
+
+# Protection des nouveaux joueurs : à sa première connexion, un joueur ne peut pas être frappé par un autre joueur
+# pendant ce temps, en secondes. La protection tombe s'il frappe un joueur. 0 = pas de protection.
+nouveaux-joueurs:
+  protection-secondes: 30
