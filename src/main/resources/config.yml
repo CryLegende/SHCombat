@@ -12,9 +12,9 @@
 #   /shcombat info <joueur>    Combat en cours (temps restant, adversaires), fautes et protection d'un joueur.
 #   /shcombat reset <joueur>   Remet à zéro le compteur de fautes d'un joueur, connecté ou non.
 #   /shcombat end <joueur>     Sort un joueur du combat (par exemple avant de le téléporter).
-#   /shcombat reload           Relit config.yml et messages.yml. Un fichier invalide ne change rien : le message donne
-#                              le fichier et l'erreur. Les combats en cours et fautes.yml ne sont pas touchés. Tout
-#                              s'applique sans redémarrage.
+#   /shcombat reload           Relit config.yml, messages.yml et mecaniques.yml. Un fichier invalide ne change rien :
+#                              le message donne le fichier et l'erreur. Les combats en cours et fautes.yml ne sont pas
+#                              touchés. Tout s'applique sans redémarrage.
 #
 # Permissions :
 #   shcombat.admin             Toutes les sous-commandes de /shcombat (op).
@@ -28,6 +28,7 @@
 #   %shcombat_en_combat%       oui en combat, non sinon.
 #   %shcombat_temps%           Secondes de combat restantes (0 hors combat).
 #
+# Les mécaniques de combat (règles d'avant la 1.9, monde par monde) sont dans mecaniques.yml.
 # Les textes sont dans messages.yml. Les fautes de chaque joueur sont dans fautes.yml, écrit par le plugin : ne pas le
 # modifier serveur allumé (utiliser /shcombat reset).
 

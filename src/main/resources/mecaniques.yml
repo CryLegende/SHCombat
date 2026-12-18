@@ -1,0 +1,313 @@
+# Mécaniques de combat de SHCombat
+#
+# Règles de combat d'avant la 1.9, au choix pour chaque monde : vitesse d'attaque sans recharge, délai entre deux
+# coups, dégâts des outils et du tranchant, coups critiques, effets de force et de faiblesse, régénération par la
+# nourriture, armure et son usure, bouclier, recul, canne à pêche, boules de neige / œufs / perles, pommes dorées,
+# durée des potions, main secondaire, alambic, perles sans délai du jeu, fruit de chorus, balayage de l'épée, sons
+# d'attaque, fabrications interdites. Une mécanique éteinte (ou un monde sans règles) garde le combat de la version
+# du jeu.
+#
+# Chaque monde reçoit un jeu de règles (section 'mondes'). Un jeu de règles peut reprendre un autre jeu avec « base » et
+# ne changer que ce qu'il écrit. Les règles d'une action entre deux entités sont celles du joueur qui agit, sinon du
+# joueur visé, sinon du monde.
+#
+# La vitesse d'attaque et le délai entre deux coups sont remis aux valeurs du jeu quand le joueur part, quand le serveur
+# s'arrête ou quand il entre dans un monde sans ces règles : le fichier du joueur garde toujours les valeurs du jeu.
+#
+# /shcombat reload relit aussi ce fichier : tout s'applique sans redémarrage. Les noms (objets, effets, sons, entités)
+# sont ceux du jeu (diamond_sword, regeneration, entity.player.attack.strong, snowball…).
+
+# false : aucune mécanique sur ce serveur, combat du jeu partout.
+actif: true
+
+# Jeu de règles de chaque monde. « * » vaut pour tous les autres mondes. « aucun » (ou un monde absent quand « * »
+# n'existe pas) : combat du jeu.
+mondes:
+  '*': ancien-combat
+
+# Jeux de règles.
+regles:
+  ancien-combat:
+    # Vitesse d'attaque : la recharge des coups disparaît à 16 et plus (40 : chaque clic frappe à pleine force).
+    vitesse-attaque:
+      actif: true
+      valeur: 40
+      # Vitesse avec certains objets en main (vitesse finale, bonus propre à l'objet compris).
+      par-objet:
+        trident: 1.1
+        mace: 0.6
+        wooden_spear: 1.54
+        golden_spear: 1.05
+        stone_spear: 1.33
+        copper_spear: 1.18
+        iron_spear: 1.05
+        diamond_spear: 0.95
+        netherite_spear: 0.87
+    # Délai, en ticks, pendant lequel une entité frappée ne reprend que l'écart avec un coup plus fort (jeu : 20).
+    delai-entre-coups:
+      actif: true
+      joueurs: 18
+      monstres: 16
+    # Dégâts de base de chaque outil, enchantements et effets non compris. Un outil changé par un autre plugin
+    # (dégâts différents de ceux du jeu) garde ses dégâts.
+    degats-outils:
+      actif: true
+      # Tranchant : 1,25 par niveau (sinon celui du jeu, 1 + 0,5 par niveau au-delà du premier).
+      tranchant-ancien: true
+      degats:
+        wooden_sword: 5
+        golden_sword: 5
+        stone_sword: 6
+        copper_sword: 6
+        iron_sword: 7
+        diamond_sword: 8
+        netherite_sword: 9
+        wooden_axe: 4
+        golden_axe: 4
+        stone_axe: 5
+        copper_axe: 6
+        iron_axe: 6
+        diamond_axe: 7
+        netherite_axe: 8
+        wooden_pickaxe: 3
+        golden_pickaxe: 3
+        stone_pickaxe: 4
+        copper_pickaxe: 4
+        iron_pickaxe: 5
+        diamond_pickaxe: 6
+        netherite_pickaxe: 7
+        wooden_shovel: 2
+        golden_shovel: 2
+        stone_shovel: 3
+        copper_shovel: 3
+        iron_shovel: 4
+        diamond_shovel: 5
+        netherite_shovel: 6
+        wooden_hoe: 1
+        golden_hoe: 1
+        stone_hoe: 1
+        copper_hoe: 1
+        iron_hoe: 1
+        diamond_hoe: 1
+        netherite_hoe: 1
+        trident: 8
+        mace: 6
+      # Trident lancé.
+      trident-lance: 8
+    # Coup critique dès que le joueur tombe (même en sprint ou sans recharge complète).
+    coups-critiques:
+      actif: true
+      multiplicateur: 1.5
+    # Régénération par la nourriture : 'soin' points de vie toutes les 'intervalle-ms', pour 'fatigue' d'épuisement.
+    regeneration:
+      actif: true
+      intervalle-ms: 3990
+      soin: 1
+      fatigue: 3
+      # true : l'intervalle compte depuis le dernier soin (le premier soin après une pause vient tout de suite) ;
+      # false : depuis la blessure, comme le jeu.
+      depuis-dernier-soin: false
+    # Armure : 4 % de dégâts en moins par point d'armure, sans la solidité ; Résistance 20 % par niveau ;
+    # protections en points (plafond 25, tirés entre 50 et 100 % si 'hasard', puis plafond 20).
+    armure:
+      actif: true
+      hasard: true
+    # Usure de l'armure à chaque coup reçu (Solidité la réduit comme avant).
+    usure-armure:
+      actif: true
+      usure: 1
+    # Bouclier : blocage partiel, réduction = (dégâts - montant) × pourcentage.
+    bouclier:
+      actif: true
+      coups:
+        montant: 1
+        pourcentage: 50
+      projectiles:
+        montant: 1
+        pourcentage: 50
+    # Recul d'un joueur frappé.
+    recul:
+      actif: true
+      horizontal: 0.4
+      vertical: 0.4
+      vertical-max: 0.4
+      # La vitesse d'avant le coup est divisée par ce nombre.
+      friction: 2.0
+      # Bonus par niveau de Recul et pour un coup en sprint.
+      bonus-horizontal: 0.5
+      bonus-vertical: 0.1
+      # true : la résistance au recul (netherite) compte ; false : elle est retirée à chaque dégât.
+      resistance-au-recul: false
+    # Canne à pêche lancée plus vite, hameçon plus lourd (gravité du jeu : 0.03).
+    canne-a-peche:
+      actif: true
+      gravite: 0.04
+    # Boules de neige, œufs et perles touchant une entité : ces dégâts (minuscules : le coup fait reculer).
+    projectiles:
+      actif: true
+      degats:
+        snowball: 0.0001
+        egg: 0.0001
+        ender_pearl: 0.0001
+    # Pommes dorées.
+    pommes-dorees:
+      actif: true
+      # Délai entre deux pommes, en secondes (0 : aucun). Textes dans messages.yml.
+      delai-secondes: 0
+      delai-secondes-enchantee: 0
+      # Un seul délai pour les deux sortes de pommes.
+      delai-partage: false
+      # Recette de la pomme dorée enchantée (8 blocs d'or et une pomme). false : toute fabrication refusée.
+      fabrication-enchantee: false
+      # true : la fabrication de la pomme enchantée n'est jamais touchée.
+      sans-conflit: false
+      # Effets d'avant à la place de ceux du jeu. Durée en secondes, amplificateur 0 = niveau I.
+      effets-anciens: true
+      effets:
+        regeneration:
+          duree: 5
+          amplificateur: 1
+        absorption:
+          duree: 120
+          amplificateur: 0
+      effets-enchantee:
+        regeneration:
+          duree: 30
+          amplificateur: 4
+        resistance:
+          duree: 300
+          amplificateur: 0
+        fire_resistance:
+          duree: 300
+          amplificateur: 0
+        absorption:
+          duree: 120
+          amplificateur: 0
+    # Potions : durées en secondes (0 : aucun effet), force et faiblesse d'avant sur les coups. Une potion absente de
+    # la liste garde la durée du jeu.
+    potions:
+      actif: true
+      durees-bues:
+        regeneration: 45
+        strong_regeneration: 22
+        long_regeneration: 120
+        swiftness: 180
+        strong_swiftness: 90
+        long_swiftness: 480
+        fire_resistance: 180
+        long_fire_resistance: 480
+        poison: 45
+        strong_poison: 22
+        long_poison: 120
+        night_vision: 180
+        long_night_vision: 480
+        weakness: 90
+        long_weakness: 240
+        strength: 180
+        strong_strength: 90
+        long_strength: 480
+        slowness: 90
+        long_slowness: 240
+        leaping: 180
+        strong_leaping: 90
+        long_leaping: 480
+        water_breathing: 180
+        long_water_breathing: 480
+        invisibility: 0
+        long_invisibility: 0
+        luck: 300
+        slow_falling: 90
+        long_slow_falling: 240
+      durees-jetees:
+        regeneration: 33
+        strong_regeneration: 16
+        long_regeneration: 90
+        swiftness: 135
+        strong_swiftness: 67
+        long_swiftness: 360
+        fire_resistance: 135
+        long_fire_resistance: 360
+        poison: 33
+        strong_poison: 16
+        long_poison: 90
+        night_vision: 180
+        long_night_vision: 480
+        weakness: 90
+        long_weakness: 240
+        strength: 135
+        strong_strength: 67
+        long_strength: 360
+        slowness: 67
+        long_slowness: 180
+        leaping: 135
+        strong_leaping: 67
+        long_leaping: 360
+        water_breathing: 135
+        long_water_breathing: 360
+        invisibility: 0
+        long_invisibility: 0
+        luck: 300
+        slow_falling: 90
+        long_slow_falling: 240
+      # Force : dégâts × (1 + modificateur × niveau) si multiplicateur et addition ; + modificateur × niveau sinon.
+      force:
+        modificateur: 1.3
+        multiplicateur: true
+        addition: true
+      # Faiblesse : modificateur ajouté aux dégâts (× dégâts si multiplicateur).
+      faiblesse:
+        modificateur: -0.5
+        multiplicateur: false
+    # Main secondaire : objets refusés (liste-blanche : seuls ceux-là acceptés). L'échange par la touche dans un
+    # inventaire est toujours refusé.
+    main-secondaire:
+      actif: true
+      liste-blanche: false
+      objets:
+        - tripwire_hook
+        - spawner
+        - player_head
+        - stone
+    # Alambic rempli de poudre de blaze à l'ouverture.
+    alambic:
+      actif: true
+    # Perles lancées sans le délai du jeu ; délai du serveur à la place, en secondes (0 : aucun).
+    perles:
+      actif: true
+      delai-secondes: 1
+    # Fruit de chorus : faim et saturation rendues ('interdit' : ne se mange pas), rayon de la téléportation
+    # (0 : pas de téléportation, 8 : celle du jeu, sinon un endroit sûr dans ce rayon).
+    chorus:
+      actif: true
+      interdit: false
+      distance-teleportation: 0
+      faim: 4
+      saturation: 2.4
+    # true : le balayage de l'épée ne touche personne.
+    balayage:
+      coupe: false
+    # true : ces sons de coup ne sont pas envoyés aux joueurs du monde (avec packetevents).
+    sons-attaque:
+      coupes: false
+      sons:
+        - entity.player.attack.strong
+        - entity.player.attack.sweep
+        - entity.player.attack.nodamage
+        - entity.player.attack.knockback
+        - entity.player.attack.crit
+        - entity.player.attack.weak
+    # Objets qui ne se fabriquent pas.
+    fabrication:
+      actif: false
+      interdits:
+        - shield
+    # Blocage à l'épée : clic droit avec une épée = bouclier temporaire levé dans la main secondaire (rendu quand le
+    # joueur cesse de bloquer, au plus tard après 'delai-ticks' s'il ne bloque plus). Le coup bloqué suit 'bouclier'.
+    blocage-epee:
+      actif: false
+      delai-ticks: 40
+  # Exemple : mêmes règles, sans balayage.
+  arene:
+    base: ancien-combat
+    balayage:
+      coupe: true

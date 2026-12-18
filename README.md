@@ -4,9 +4,9 @@
 
 # SHCombat
 
-*Mode combat de l'arène : délai de combat, interdits pendant le combat et sanctions de la déconnexion en combat.*
+*Mode combat de l'arène (délai de combat, interdits, sanctions de la déconnexion en combat) et mécaniques de combat par monde.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
+<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale"> <img src="https://img.shields.io/badge/SkyHand-Lobby-3aa655?style=for-the-badge" alt="SkyHand Lobby">
 
 </div>
 
@@ -16,7 +16,9 @@
 
 Dans les mondes de combat, un joueur qui frappe un autre joueur, ou qui est frappé par lui, passe en combat pour quelques secondes (15 par défaut) ; le délai repart à chaque coup. Le temps restant s'affiche dans la barre d'action, puis « Vous n'êtes plus en combat ». Le combat finit à la fin du délai, à la mort du joueur, à la mort de son dernier adversaire, ou quand il quitte les mondes de combat.
 
-Utilisé sur : **Opale**.
+Le plugin donne aussi, monde par monde, les mécaniques de combat d'avant la 1.9 (`mecaniques.yml`) : voir plus bas.
+
+Utilisé sur : **Opale · Lobby** (sur le lobby, seulement les mécaniques : aucun monde de combat).
 
 ## Mise en combat
 
@@ -43,6 +45,29 @@ Les fautes sont gardées dans `fautes.yml` ; `/shcombat reset <joueur>` les reme
 
 À sa première connexion, un joueur ne peut pas être frappé par un autre joueur pendant `nouveaux-joueurs.protection-secondes`. Sa protection tombe s'il frappe ou accroche un joueur.
 
+## Mécaniques de combat
+
+`mecaniques.yml` donne à chaque monde un jeu de règles (`mondes`, `'*'` pour les autres mondes, `aucun` pour le combat du jeu). Un jeu de règles peut reprendre un autre avec `base` et ne changer que ce qu'il écrit. Chaque mécanique s'allume à part :
+
+| Section | Ce qu'elle fait |
+|---|---|
+| `vitesse-attaque` | Vitesse d'attaque posée sur le joueur (40 : plus de recharge), avec une vitesse propre à certains objets en main (trident, masse, lances). |
+| `delai-entre-coups` | Ticks pendant lesquels une entité frappée ne reprend que l'écart avec un coup plus fort, pour les joueurs et les créatures. |
+| `degats-outils` | Dégâts de base de chaque outil et du trident lancé ; tranchant à 1,25 par niveau. Un outil aux dégâts changés par un autre plugin garde les siens. |
+| `coups-critiques` | Coup critique dès que le joueur tombe (en sprint compris), avec ce multiplicateur. |
+| `potions` | Force et faiblesse d'avant sur les coups, durée de chaque potion bue ou jetée. |
+| `regeneration` | Régénération par la nourriture : soin, intervalle, épuisement. |
+| `armure`, `usure-armure` | Armure à 4 % par point, Résistance à 20 % par niveau, protections en points (tirage entre 50 et 100 %), usure d'un point à chaque coup selon Solidité. |
+| `bouclier` | Blocage partiel : (dégâts − montant) × pourcentage, coups et projectiles. |
+| `recul` | Recul d'un joueur frappé (coups et flèches), bonus de sprint et de Recul, résistance au recul retirée ou gardée. |
+| `canne-a-peche`, `projectiles` | Lancer et gravité de l'hameçon ; boules de neige, œufs et perles qui touchent (pour le recul). |
+| `pommes-dorees` | Délai, effets d'avant, recette de la pomme enchantée. |
+| `main-secondaire`, `fabrication` | Objets refusés dans la main secondaire ; objets qui ne se fabriquent pas. |
+| `alambic`, `perles`, `chorus` | Alambic rempli de poudre à l'ouverture ; perles sans délai du jeu (délai du serveur) ; faim, saturation et téléportation du fruit de chorus. |
+| `balayage`, `sons-attaque`, `blocage-epee` | Balayage de l'épée coupé ; sons de coup coupés (avec packetevents) ; blocage à l'épée par un bouclier temporaire. |
+
+La vitesse d'attaque et le délai entre deux coups sont remis aux valeurs du jeu au départ du joueur, à l'entrée dans un monde sans ces règles et à l'arrêt du serveur : le fichier d'un joueur garde toujours les valeurs du jeu. Les lignes « OCM Damage: … » d'une ancienne infobulle de dégâts sont retirées des outils (connexion, outil pris en main ou cliqué).
+
 ## Placeholders
 
 | Placeholder | Donne |
@@ -54,11 +79,11 @@ Exemple d'étiquette au-dessus du joueur (ChangeOutput) : `%changeoutput_equals_
 
 ## Performance
 
-L'état des combats est partagé sans verrou entre les fils qui reçoivent les coups. Un joueur hors combat ne coûte qu'une lecture de table par déplacement. Une seule tâche, une fois par seconde et hors du fil principal, parcourt les joueurs en combat : la barre d'action n'est envoyée que quand la seconde affichée change (et toutes les 2 secondes au plus tard), jamais à un joueur hors combat.
+L'état des combats et des mécaniques est partagé sans verrou entre les fils qui reçoivent les coups (tables concurrentes, réglages immuables remplacés en bloc au rechargement). Un joueur hors combat ne coûte qu'une lecture de table par déplacement. Une seule tâche, une fois par seconde et hors du fil principal, parcourt les joueurs en combat : la barre d'action n'est envoyée que quand la seconde affichée change (et toutes les 2 secondes au plus tard), jamais à un joueur hors combat.
 
 ## Dépendances
 
-- Optionnelles : `WorldGuard` (zones sans combat), `PlaceholderAPI` (placeholders)
+- Optionnelles : `WorldGuard` (zones sans combat), `PlaceholderAPI` (placeholders), `packetevents` (sons de coup coupés)
 
 ## Commandes
 
@@ -67,7 +92,7 @@ L'état des combats est partagé sans verrou entre les fils qui reçoivent les c
 | `/shcombat info <joueur>` | — | Combat en cours (temps restant, adversaires), fautes et protection d'un joueur. | `shcombat.admin.info` |
 | `/shcombat reset <joueur>` | — | Remet à zéro les fautes d'un joueur, connecté ou non. | `shcombat.admin.reset` |
 | `/shcombat end <joueur>` | — | Sort un joueur du combat (par exemple avant de le téléporter). | `shcombat.admin.end` |
-| `/shcombat reload` | — | Relit `config.yml` et `messages.yml`. Un fichier invalide ne change rien : le message donne le fichier et l'erreur. Les combats en cours et `fautes.yml` ne sont pas touchés. | `shcombat.admin.reload` |
+| `/shcombat reload` | — | Relit `config.yml`, `messages.yml` et `mecaniques.yml`. Un fichier invalide ne change rien : le message donne le fichier et l'erreur. Les combats en cours et `fautes.yml` ne sont pas touchés. | `shcombat.admin.reload` |
 
 `/shcombat` marche aussi depuis la console. Sans argument, il rappelle les sous-commandes que l'on a le droit d'utiliser.
 
@@ -88,9 +113,10 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 
 <pre>
 plugins/SHCombat/
-├── <a href="src/main/resources/config.yml">config.yml</a>     mondes, durée, mise en combat, interdits, déconnexion et paliers, nouveaux joueurs
-├── <a href="src/main/resources/messages.yml">messages.yml</a>   textes du chat, de la barre d'action et de /shcombat
-└── fautes.yml     fautes de chaque joueur (écrit par le plugin)
+├── <a href="src/main/resources/config.yml">config.yml</a>       mondes, durée, mise en combat, interdits, déconnexion et paliers, nouveaux joueurs
+├── <a href="src/main/resources/mecaniques.yml">mecaniques.yml</a>   mécaniques de combat : jeu de règles de chaque monde et leurs réglages
+├── <a href="src/main/resources/messages.yml">messages.yml</a>     textes du chat, de la barre d'action, de /shcombat et des mécaniques
+└── fautes.yml       fautes de chaque joueur (écrit par le plugin)
 </pre>
 
 Les options nouvelles d'une version s'ajoutent seules aux fichiers du serveur.

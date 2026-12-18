@@ -70,3 +70,15 @@ commande:
   recharge: "&7&l« &a&lSH &8&l» &7SHCombat &arechargé&7."
   # {fichier}, {erreur}
   recharge-erreur: "&7&l« &c&lSH &8&l» &c{fichier} &7invalide, rien n'a changé : &c{erreur}"
+
+# Mécaniques de combat (mecaniques.yml).
+mecaniques:
+  # Perle lancée avant la fin du délai. {temps} : secondes restantes
+  perle-delai: "&7&l« &c&lSH &8&l» &7Vous devez attendre &c{temps}s &7avant de pouvoir réutiliser une enderpearl."
+  # Pomme dorée mangée avant la fin de son délai. {secondes} : secondes restantes
+  pomme-delai: "&7&l« &c&lSH &8&l» &7Attendez &c{secondes}s &7avant de manger une autre pomme dorée."
+  pomme-enchantee-delai: "&7&l« &c&lSH &8&l» &7Attendez &c{secondes}s &7avant de manger une autre pomme dorée enchantée."
+  # Objet refusé dans la main secondaire
+  main-secondaire: ""
+  # Fabrication interdite
+  fabrication: ""

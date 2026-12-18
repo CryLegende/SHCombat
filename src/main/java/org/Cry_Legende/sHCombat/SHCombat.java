@@ -1,6 +1,8 @@
 package org.Cry_Legende.sHCombat;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -9,6 +11,8 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -24,7 +28,10 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-/** Mode combat : délai de combat, interdits pendant le combat et sanctions de la déconnexion en combat. */
+/**
+ * Mode combat (délai de combat, interdits pendant le combat, sanctions de la déconnexion en combat) et mécaniques de
+ * combat par monde (mecaniques.yml).
+ */
 public final class SHCombat extends JavaPlugin implements TabExecutor {
 
     private static final List<String> SOUS_COMMANDES = List.of("info", "reset", "end", "reload");
@@ -38,6 +45,14 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
     private Fautes fautes;
     private Placeholders placeholders;
     private EcouteInterdits interdits;
+    private volatile Mecaniques mecaniques = Mecaniques.ETEINT;
+    private MecaDegats mecaDegats;
+    private MecaRecul mecaRecul;
+    private MecaJoueur mecaJoueur;
+    private MecaObjets mecaObjets;
+    private MecaSons mecaSons;
+    private MecaBlocage mecaBlocage;
+    private NamespacedKey recettePomme;
 
     @Override
     public void onEnable() {
@@ -57,6 +72,12 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             messages = valeursDuJar("messages.yml");
         }
         appliquer(config, messages);
+        try {
+            this.mecaniques = Mecaniques.lire(FichierConfig.charger(this, "mecaniques.yml", "regles", "mondes"), getLogger());
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().severe("mecaniques.yml invalide, aucune mécanique de combat : " + e.getMessage());
+            this.mecaniques = Mecaniques.ETEINT;
+        }
 
         this.fautes = new Fautes(new File(getDataFolder(), "fautes.yml"), getLogger());
         try {
@@ -71,13 +92,28 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
         gestion.registerEvents(new EcouteCombat(this), this);
         this.interdits = new EcouteInterdits(this);
         gestion.registerEvents(this.interdits, this);
+        this.mecaDegats = new MecaDegats(this);
+        this.mecaRecul = new MecaRecul(this);
+        this.mecaJoueur = new MecaJoueur(this);
+        this.mecaObjets = new MecaObjets(this);
+        this.mecaBlocage = new MecaBlocage(this);
+        gestion.registerEvents(this.mecaDegats, this);
+        gestion.registerEvents(this.mecaBlocage, this);
+        gestion.registerEvents(this.mecaRecul, this);
+        gestion.registerEvents(this.mecaJoueur, this);
+        gestion.registerEvents(this.mecaObjets, this);
+        appliquerMecaniques();
         PluginCommand commande = getCommand("shcombat");
         if (commande != null) {
             commande.setExecutor(this);
             commande.setTabCompleter(this);
         }
         // la tâche ne touche pas au monde (barre d'action, messages, table des combats) : hors du fil principal
-        getServer().getAsyncScheduler().runAtFixedRate(this, tache -> this.combats.chaqueSeconde(), 1L, 1L, TimeUnit.SECONDS);
+        getServer().getAsyncScheduler().runAtFixedRate(this, tache -> {
+            this.combats.chaqueSeconde();
+            this.mecaDegats.menage();
+            this.mecaRecul.menage();
+        }, 1L, 1L, TimeUnit.SECONDS);
         if (gestion.isPluginEnabled("PlaceholderAPI")) {
             this.placeholders = new Placeholders(this);
             this.placeholders.register();
@@ -87,6 +123,23 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
     @Override
     public void onDisable() {
         getServer().getAsyncScheduler().cancelTasks(this);
+        if (this.mecaJoueur != null) {
+            this.mecaBlocage.vider();
+            // le fichier de chaque joueur garde les valeurs du jeu (vitesse d'attaque, délai entre coups)
+            for (Player joueur : getServer().getOnlinePlayers()) {
+                this.mecaJoueur.rendre(joueur);
+            }
+            this.mecaDegats.vider();
+            this.mecaRecul.vider();
+            this.mecaJoueur.vider();
+            this.mecaObjets.vider();
+        }
+        if (this.mecaSons != null) {
+            this.mecaSons.desinscrire();
+            this.mecaSons = null;
+        }
+        recettePomme(false);
+        this.mecaniques = Mecaniques.ETEINT;
         if (this.placeholders != null) {
             this.placeholders.unregister();
             this.placeholders = null;
@@ -116,6 +169,61 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             getLogger().warning("WorldGuard présent mais illisible, pas de zone sans combat : " + e);
             return Zones.AUCUNE;
         }
+    }
+
+    /**
+     * Après un chargement : délai entre coups, vitesse d'attaque et régénération posés sur ce qui est déjà là, sons
+     * coupés écoutés seulement si un monde en coupe, recette de la pomme dorée enchantée si un jeu de règles la permet.
+     */
+    private void appliquerMecaniques() {
+        this.mecaJoueur.appliquerPartout();
+        Mecaniques mec = this.mecaniques;
+        if (mec.unSonCoupe && getServer().getPluginManager().isPluginEnabled("packetevents")) {
+            if (this.mecaSons == null) {
+                try {
+                    this.mecaSons = new MecaSons(this);
+                    this.mecaSons.inscrire();
+                } catch (LinkageError | RuntimeException e) {
+                    this.mecaSons = null;
+                    getLogger().warning("packetevents illisible, sons d'attaque laissés au jeu : " + e);
+                }
+            }
+        } else {
+            if (mec.unSonCoupe) {
+                getLogger().warning("mecaniques.yml : sons d'attaque coupés dans un monde, mais packetevents n'est pas là.");
+            }
+            if (this.mecaSons != null) {
+                this.mecaSons.desinscrire();
+                this.mecaSons = null;
+            }
+        }
+        recettePomme(mec.pommeEnchanteeFabriquee());
+    }
+
+    private void recettePomme(boolean voulue) {
+        if (this.recettePomme == null) {
+            this.recettePomme = new NamespacedKey(this, "pomme_doree_enchantee");
+        }
+        boolean presente = getServer().getRecipe(this.recettePomme) != null;
+        if (voulue && !presente) {
+            ShapedRecipe recette = new ShapedRecipe(this.recettePomme, new ItemStack(Material.ENCHANTED_GOLDEN_APPLE));
+            recette.shape("ggg", "gag", "ggg").setIngredient('g', Material.GOLD_BLOCK).setIngredient('a', Material.APPLE);
+            getServer().addRecipe(recette);
+        } else if (!voulue && presente) {
+            getServer().removeRecipe(this.recettePomme);
+        }
+    }
+
+    Mecaniques mecaniques() {
+        return this.mecaniques;
+    }
+
+    /** Départ d'un joueur : ce que les mécaniques gardaient sur lui. */
+    void oublierMecaniques(UUID id) {
+        this.mecaDegats.oublier(id);
+        this.mecaRecul.oublier(id);
+        this.mecaJoueur.oublier(id);
+        this.mecaObjets.oublier(id);
     }
 
     Reglages reglages() {
@@ -217,7 +325,11 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             YamlConfiguration config = FichierConfig.charger(this, "config.yml");
             fichier = "messages.yml";
             YamlConfiguration messages = FichierConfig.charger(this, "messages.yml");
+            fichier = "mecaniques.yml";
+            YamlConfiguration meca = FichierConfig.charger(this, "mecaniques.yml", "regles", "mondes");
             appliquer(config, messages);
+            this.mecaniques = Mecaniques.lire(meca, getLogger());
+            appliquerMecaniques();
             this.textes.envoyer(expediteur, "commande.recharge");
         } catch (IOException | InvalidConfigurationException e) {
             this.textes.envoyer(expediteur, "commande.recharge-erreur", "{fichier}", fichier,

@@ -3,12 +3,13 @@ version: '${project.version}'
 main: org.Cry_Legende.sHCombat.SHCombat
 api-version: '1.21'
 author: Cry_Legende
-description: "Mode combat de l'arène : délai de combat, interdits pendant le combat et sanctions de la déconnexion en combat."
-# L'état des combats est partagé sans verrou entre les fils qui reçoivent les coups.
+description: "Mode combat de l'arène (délai de combat, interdits, sanctions de la déconnexion en combat) et mécaniques de combat par monde."
+# L'état des combats et des mécaniques est partagé sans verrou entre les fils qui reçoivent les coups.
 folia-supported: true
 softdepend:
   - WorldGuard
   - PlaceholderAPI
+  - packetevents
 
 commands:
   shcombat:
