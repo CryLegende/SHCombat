@@ -79,13 +79,19 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             this.mecaniques = Mecaniques.ETEINT;
         }
 
-        this.fautes = new Fautes(new File(getDataFolder(), "fautes.yml"), getLogger());
+        this.fautes = new Fautes(new File(getDataFolder(), "fautes.yml"), getLogger(), () -> reglages().oubliMillis);
+        boolean fautesDatees = false;
         try {
-            this.fautes.charger();
+            fautesDatees = this.fautes.charger();
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().severe("fautes.yml illisible (" + e.getMessage() + ") : les fautes comptent de zéro et le fichier"
                     + " n'est plus réécrit jusqu'au prochain démarrage. Corriger le fichier puis redémarrer.");
             this.fautes.proteger();
+        }
+
+        // Fautes notées sans date : datées d'aujourd'hui une fois pour toutes
+        if (fautesDatees) {
+            enregistrerFautes();
         }
 
         PluginManager gestion = getServer().getPluginManager();

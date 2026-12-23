@@ -10,10 +10,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
 import java.util.logging.Logger;
 
 /**
@@ -22,12 +26,14 @@ import java.util.logging.Logger;
  */
 final class Fautes {
 
-    record Compte(String nom, int fautes) {
+    /** Le pseudo et la date (millisecondes) de chaque faute, de la plus ancienne à la plus récente. */
+    record Compte(String nom, List<Long> dates) {
     }
 
     private static final String ENTETE = """
-            Déconnexions en combat de chaque joueur (UUID : pseudo et nombre de fautes). Écrit par SHCombat : ne pas
-            modifier serveur allumé, utiliser /shcombat reset.""";
+            Déconnexions en combat de chaque joueur (UUID : pseudo, nombre de fautes et date de chacune en millisecondes).
+            Une faute s'oublie après deconnexion.oubli-jours. Écrit par SHCombat : ne pas modifier serveur allumé,
+            utiliser /shcombat reset.""";
 
     private final File fichier;
     private final Logger log;
@@ -35,18 +41,25 @@ final class Fautes {
     /** Fichier illisible au démarrage : il n'est plus réécrit, pour ne pas perdre ce qu'il contient. */
     private volatile boolean protege;
 
-    Fautes(File fichier, Logger log) {
+    /** Durée d'une faute en millisecondes (deconnexion.oubli-jours), 0 ou moins : jamais oubliée. */
+    private final LongSupplier oubli;
+
+    Fautes(File fichier, Logger log, LongSupplier oubli) {
         this.fichier = fichier;
         this.log = log;
+        this.oubli = oubli;
     }
 
-    void charger() throws IOException, InvalidConfigurationException {
+    /** Lit fautes.yml. Vrai quand des fautes sans date ont reçu celle d'aujourd'hui : le fichier est à réécrire. */
+    boolean charger() throws IOException, InvalidConfigurationException {
         this.comptes.clear();
         if (!this.fichier.exists()) {
-            return;
+            return false;
         }
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.load(this.fichier);
+        boolean datees = false;
+        long maintenant = System.currentTimeMillis();
         for (String cle : yaml.getKeys(false)) {
             ConfigurationSection section = yaml.getConfigurationSection(cle);
             UUID id;
@@ -56,27 +69,49 @@ final class Fautes {
                 this.log.warning("fautes.yml : « " + cle + " » n'est pas un UUID, entrée ignorée.");
                 continue;
             }
-            if (section != null && section.getInt("fautes") > 0) {
-                this.comptes.put(id, new Compte(section.getString("nom", ""), section.getInt("fautes")));
+            if (section == null) {
+                continue;
+            }
+            List<Long> dates = new ArrayList<>(section.getLongList("dates"));
+            if (dates.isEmpty() && section.getInt("fautes") > 0) {
+                dates.addAll(Collections.nCopies(section.getInt("fautes"), maintenant));
+                datees = true;
+            }
+            if (!dates.isEmpty()) {
+                this.comptes.put(id, new Compte(section.getString("nom", ""), List.copyOf(dates)));
             }
         }
+        return datees;
+    }
+
+    /** Les dates qui comptent encore à cet instant. */
+    private List<Long> valables(List<Long> dates, long maintenant) {
+        long duree = this.oubli.getAsLong();
+        if (duree <= 0) {
+            return dates;
+        }
+        return dates.stream().filter(date -> maintenant - date < duree).toList();
     }
 
     int fautes(UUID joueur) {
         Compte compte = this.comptes.get(joueur);
-        return compte == null ? 0 : compte.fautes();
+        return compte == null ? 0 : valables(compte.dates(), System.currentTimeMillis()).size();
     }
 
     /** Ajoute une faute et rend le nouveau total. */
     int ajouter(UUID joueur, String nom) {
-        return this.comptes.merge(joueur, new Compte(nom, 1),
-                (ancien, un) -> new Compte(nom, ancien.fautes() + 1)).fautes();
+        long maintenant = System.currentTimeMillis();
+        return this.comptes.compute(joueur, (id, ancien) -> {
+            List<Long> dates = new ArrayList<>(ancien == null ? List.of() : valables(ancien.dates(), maintenant));
+            dates.add(maintenant);
+            return new Compte(nom, List.copyOf(dates));
+        }).dates().size();
     }
 
     /** Remet le compte à zéro et rend l'ancien total. */
     int remettreAZero(UUID joueur) {
         Compte ancien = this.comptes.remove(joueur);
-        return ancien == null ? 0 : ancien.fautes();
+        return ancien == null ? 0 : valables(ancien.dates(), System.currentTimeMillis()).size();
     }
 
     /** UUID d'un pseudo connu de fautes.yml (sans tenir compte des majuscules), ou null. */
@@ -103,12 +138,18 @@ final class Fautes {
             return;
         }
         YamlConfiguration yaml = new YamlConfiguration();
-        yaml.options().setHeader(java.util.List.of(ENTETE.split("\n")));
+        yaml.options().setHeader(List.of(ENTETE.split("\n")));
         Map<String, Compte> tries = new TreeMap<>();
+        long maintenant = System.currentTimeMillis();
         this.comptes.forEach((id, compte) -> tries.put(id.toString(), compte));
         tries.forEach((id, compte) -> {
+            List<Long> dates = valables(compte.dates(), maintenant);
+            if (dates.isEmpty()) {
+                return; // tout est oublié : le joueur sort du fichier
+            }
             yaml.set(id + ".nom", compte.nom());
-            yaml.set(id + ".fautes", compte.fautes());
+            yaml.set(id + ".fautes", dates.size());
+            yaml.set(id + ".dates", dates);
         });
         try {
             Path cible = this.fichier.toPath();

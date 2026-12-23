@@ -37,6 +37,8 @@ final class Reglages {
     final boolean teleportations;
     final Set<TeleportCause> causesPermises;
     final long rappelNanos;
+    final long rafaleNanos;
+    final long oubliMillis;
 
     final boolean barreAction;
 
@@ -93,7 +95,10 @@ final class Reglages {
         this.causesPermises = Set.copyOf(causes);
         this.rappelNanos = Math.max(0, config.getLong("combat.rappel-secondes")) * 1_000_000_000L;
 
+        this.rafaleNanos = Math.max(0, config.getLong("combat.rafale-commande-secondes", 3)) * 1_000_000_000L;
+
         this.barreAction = config.getBoolean("barre-action");
+        this.oubliMillis = Math.max(0, config.getLong("deconnexion.oubli-jours", 30)) * 86_400_000L;
 
         this.tuer = config.getBoolean("deconnexion.tuer");
         this.punirExpulsion = config.getBoolean("deconnexion.punir-expulsion");

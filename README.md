@@ -33,13 +33,13 @@ Utilisé sur : **Opale · Lobby** (sur le lobby, seulement les mécaniques : auc
 - Les effets de `combat.effets-interdits` (invisibilité par défaut) sont retirés à l'entrée en combat et refusés ensuite. Une potion qui les donne ne se boit pas : le joueur la garde.
 - Les zones sans combat sont les régions WorldGuard dont le drapeau `pvp` est refusé. Un joueur en combat qui essaie d'y entrer, à pied, sur une monture ou dans un véhicule, est repoussé ; s'il s'y retrouve quand même, il est ramené au dernier endroit hors zone dans la seconde.
 - Une téléportation vers une zone sans combat ou hors des mondes de combat est refusée, sauf pour les causes de `combat.teleportations.causes-permises`.
-- Chaque refus a son message, au plus une fois toutes les `combat.rappel-secondes` par sorte de refus.
+- Chaque commande refusée le dit ; seule la même commande retapée dans les `combat.rafale-commande-secondes` (3 s) reste sans réponse. Les autres refus (vol, effets, zones, téléportations) ont leur message au plus une fois toutes les `combat.rappel-secondes` par sorte.
 
 ## Déconnexion en combat
 
 Le joueur qui se déconnecte en combat est tué en partant (il garde ou perd ses objets selon la règle `keepInventory` du monde) et gagne une faute. Ses adversaires en sont prévenus. La console lance alors les commandes de `deconnexion.commandes`, puis celles du palier qui correspond à son nombre de fautes (`deconnexion.paliers`) : un palier vaut à partir de son nombre de fautes et jusqu'au palier suivant, le dernier vaut pour toutes les fautes au-delà. Une expulsion ne compte pas (sauf avec `deconnexion.punir-expulsion`), un arrêt du serveur jamais.
 
-Les fautes sont gardées dans `fautes.yml` ; `/shcombat reset <joueur>` les remet à zéro.
+Les fautes sont gardées dans `fautes.yml`, chacune avec sa date ; elle s'oublie après `deconnexion.oubli-jours` (30 jours, 0 : jamais) et les paliers comptent les fautes restantes. `/shcombat reset <joueur>` les remet à zéro.
 
 ## Nouveaux joueurs
 

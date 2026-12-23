@@ -90,14 +90,19 @@ combat:
     causes-permises:
       - plugin
       - unknown
-  # Délai, en secondes, entre deux messages de refus de même sorte envoyés à un joueur.
+  # Délai, en secondes, entre deux messages de refus de même sorte envoyés à un joueur (vol, effets, zones,
+  # téléportations, joueur protégé).
   rappel-secondes: 30
+  # Chaque commande refusée le dit. Seule la même commande retapée avant ce délai, en secondes, reste sans réponse.
+  rafale-commande-secondes: 3
 
 # Barre d'action : temps restant pendant le combat (une mise à jour par seconde), puis la fin du combat.
 barre-action: true
 
 # Déconnexion en combat.
 deconnexion:
+  # Une faute s'oublie après ce nombre de jours (0 : jamais). Les paliers ci-dessous comptent les fautes restantes.
+  oubli-jours: 30
   # Le joueur est tué en partant. Il garde ou perd ses objets selon les règles du monde (règle keepInventory).
   tuer: true
   # Une expulsion (/kick, sanction) compte aussi comme une déconnexion en combat. Un arrêt du serveur ne compte jamais.

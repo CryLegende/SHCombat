@@ -48,8 +48,9 @@ final class EcouteInterdits implements Listener {
             return;
         }
         event.setCancelled(true);
-        if (rappel(joueur, Rappels.Sorte.COMMANDE)) {
-            this.plugin.textes().envoyer(joueur, "refus.commande", "{commande}", CommandesPermises.nom(event.getMessage()));
+        String commande = CommandesPermises.nom(event.getMessage());
+        if (this.plugin.rappels().peutRefuser(joueur.getUniqueId(), commande, this.plugin.reglages().rafaleNanos)) {
+            this.plugin.textes().envoyer(joueur, "refus.commande", "{commande}", commande);
         }
     }
 
