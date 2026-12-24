@@ -3,6 +3,7 @@ package org.Cry_Legende.sHCombat;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -24,6 +25,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionEffect;
@@ -56,10 +58,10 @@ import java.util.function.Function;
 @SuppressWarnings("deprecation")
 final class MecaDegats implements Listener {
 
-    /** Dégâts de base du jeu de chaque outil (attribut du joueur compris). */
-    private static final Map<Material, Float> DEGATS_JEU = degatsJeu();
     /** Épées, haches, pioches, pelles, houes, trident et masse. */
     private static final Set<Material> ARMES = armes();
+    /** Dégâts de base du jeu de chaque outil (attribut du joueur compris). */
+    private static final Map<Material, Float> DEGATS_JEU = degatsJeu();
     /** Bonus de la faiblesse rendu par le module quand le jeu ne garde pas le niveau 0 d'une potion. */
     static final NamespacedKey CLE_FAIBLESSE = NamespacedKey.minecraft("5cf9f56c-7b95-4d39-9e1f-7c0b4c84f26c");
     private static final double BONUS_FAIBLESSE = 4.0;
@@ -745,43 +747,26 @@ final class MecaDegats implements Listener {
 
     // ---- Tables ----
 
+    /** Lus dans le jeu : un outil d'une prochaine version, ou dont les dégâts changent, suit tout seul. */
     private static Map<Material, Float> degatsJeu() {
         Map<Material, Float> m = new EnumMap<>(Material.class);
-        Object[][] t = {
-                {"WOODEN", 4f, 2.5f, 2f, 7f}, {"GOLDEN", 4f, 2.5f, 2f, 7f}, {"STONE", 5f, 3.5f, 3f, 9f},
-                {"COPPER", 5f, 3.5f, 3f, 9f}, {"IRON", 6f, 4.5f, 4f, 9f}, {"DIAMOND", 7f, 5.5f, 5f, 9f},
-                {"NETHERITE", 8f, 6.5f, 6f, 10f}};
-        for (Object[] l : t) {
-            String mat = (String) l[0];
-            mettre(m, mat + "_SWORD", (Float) l[1]);
-            mettre(m, mat + "_SHOVEL", (Float) l[2]);
-            mettre(m, mat + "_PICKAXE", (Float) l[3]);
-            mettre(m, mat + "_AXE", (Float) l[4]);
-            mettre(m, mat + "_HOE", 1f);
+        for (Material outil : ARMES) {
+            // 1 : le poing du joueur
+            double degats = 1;
+            for (AttributeModifier mod : outil.getDefaultAttributeModifiers(EquipmentSlot.HAND).get(Attribute.ATTACK_DAMAGE)) {
+                if (mod.getOperation() == AttributeModifier.Operation.ADD_NUMBER) {
+                    degats += mod.getAmount();
+                }
+            }
+            m.put(outil, (float) degats);
         }
-        m.put(Material.TRIDENT, 8f);
-        m.put(Material.MACE, 6f);
         return Collections.unmodifiableMap(m);
     }
 
-    private static void mettre(Map<Material, Float> m, String nom, float v) {
-        Material mat = Material.getMaterial(nom);
-        if (mat != null) {
-            m.put(mat, v);
-        }
-    }
-
     private static Set<Material> armes() {
-        Set<Material> s = EnumSet.noneOf(Material.class);
-        for (Material m : Material.values()) {
-            if (m.isLegacy()) {
-                continue;
-            }
-            String n = m.name();
-            if (n.equals("TRIDENT") || n.equals("MACE") || n.endsWith("_SWORD") || n.endsWith("_AXE") || n.endsWith("_PICKAXE")
-                    || n.endsWith("_SPADE") || n.endsWith("_SHOVEL") || n.endsWith("_HOE")) {
-                s.add(m);
-            }
+        Set<Material> s = EnumSet.of(Material.TRIDENT, Material.MACE);
+        for (Tag<Material> outils : List.of(Tag.ITEMS_SWORDS, Tag.ITEMS_AXES, Tag.ITEMS_PICKAXES, Tag.ITEMS_SHOVELS, Tag.ITEMS_HOES)) {
+            s.addAll(outils.getValues());
         }
         return Collections.unmodifiableSet(s);
     }

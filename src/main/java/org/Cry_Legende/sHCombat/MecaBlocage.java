@@ -2,6 +2,7 @@ package org.Cry_Legende.sHCombat;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -63,10 +64,6 @@ final class MecaBlocage implements Listener {
         this.marque = new NamespacedKey(plugin, "bouclier_temporaire");
     }
 
-    private static boolean epee(Material m) {
-        return m.name().endsWith("_SWORD");
-    }
-
     private Regles regles(Player p) {
         Regles r = this.plugin.mecaniques().regles(p);
         return r != null && r.blocage ? r : null;
@@ -110,7 +107,7 @@ final class MecaBlocage implements Listener {
 
     private void bloquer(Player p, Regles r) {
         PlayerInventory inv = p.getInventory();
-        if (!epee(inv.getItemInMainHand().getType())) {
+        if (!Tag.ITEMS_SWORDS.isTagged(inv.getItemInMainHand().getType())) {
             return;
         }
         UUID id = p.getUniqueId();
