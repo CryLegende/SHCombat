@@ -175,13 +175,13 @@ final class EcouteCombat implements Listener {
 
     /**
      * Vrai pour une expulsion que seul un client modifié, ou une seconde connexion du même compte, peut provoquer. Un déplacement
-     * refusé, des objets jetés trop vite ou des messages trop rapprochés arrivent aussi à un joueur honnête (ancienne version
-     * traduite, connexion qui se débloque d'un coup) : il n'est ni tué ni sanctionné.
+     * refusé, une entité « invalide » frappée, des objets jetés trop vite ou des messages trop rapprochés arrivent aussi à un joueur
+     * honnête (ancienne version traduite, entité envoyée par un plugin, connexion qui se débloque d'un coup) : il n'est ni tué ni
+     * sanctionné.
      */
     static boolean parSonClient(PlayerKickEvent.Cause cause) {
         return switch (cause) {
-            case INVALID_ENTITY_ATTACKED, INVALID_PAYLOAD, INVALID_COOKIE, ILLEGAL_CHARACTERS, TOO_MANY_PENDING_CHATS,
-                 SELF_INTERACTION, DUPLICATE_LOGIN -> true;
+            case INVALID_PAYLOAD, INVALID_COOKIE, ILLEGAL_CHARACTERS, TOO_MANY_PENDING_CHATS, SELF_INTERACTION, DUPLICATE_LOGIN -> true;
             default -> false;
         };
     }

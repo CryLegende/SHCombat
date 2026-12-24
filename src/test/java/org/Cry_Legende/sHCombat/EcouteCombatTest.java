@@ -15,10 +15,14 @@ class EcouteCombatTest {
         assertTrue(EcouteCombat.parSonClient(Cause.DUPLICATE_LOGIN));
     }
 
-    /** Client 1.21.3 (deux positions dans un tick), touche « jeter » gardée pendant un gel de la connexion, commande répétée. */
+    /**
+     * Client 1.21.3 (deux positions dans un tick), numéro d'une entité de plugin pris par un objet au sol, touche « jeter » gardée
+     * pendant un gel de la connexion, commande répétée.
+     */
     @Test
     void unJoueurHonneteExpulseParLeServeurNEstPasPuni() {
-        for (Cause cause : new Cause[]{Cause.INVALID_PLAYER_MOVEMENT, Cause.INVALID_VEHICLE_MOVEMENT, Cause.ILLEGAL_ACTION, Cause.SPAM}) {
+        for (Cause cause : new Cause[]{Cause.INVALID_PLAYER_MOVEMENT, Cause.INVALID_VEHICLE_MOVEMENT, Cause.INVALID_ENTITY_ATTACKED,
+                Cause.ILLEGAL_ACTION, Cause.SPAM}) {
             assertFalse(EcouteCombat.parSonClient(cause), cause.name());
         }
     }
