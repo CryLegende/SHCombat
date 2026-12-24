@@ -260,13 +260,15 @@ final class MecaJoueur implements Listener {
             Regles r = mec.regles(monde);
             for (LivingEntity vivant : monde.getLivingEntities()) {
                 if (vivant instanceof Player joueur) {
+                    if (!mec.actif) {
+                        rendre(joueur);  // coupé par un rechargement : les joueurs déjà là retrouvent la vitesse et les délais du jeu
+                        continue;
+                    }
                     Regles rj = mec.regles(joueur);
                     joueur.setMaximumNoDamageTicks(rj != null && rj.delai ? rj.delaiJoueurs : Regles.DELAI_JEU);
                     vitesseAttaque(joueur, rj, joueur.getInventory().getItemInMainHand());
                     regeneration(joueur, rj);
-                    if (mec.actif) {
-                        MecaDegats.accorderFaiblesse(joueur, rj);
-                    }
+                    MecaDegats.accorderFaiblesse(joueur, rj);
                 } else {
                     vivant.setMaximumNoDamageTicks(r != null && r.delai ? r.delaiMonstres : Regles.DELAI_JEU);
                     if (MecaDegats.FAIBLESSE_RAMENEE) {
