@@ -35,7 +35,7 @@ permissions:
     description: Sortir un joueur du combat (/shcombat end).
     default: op
   shcombat.admin.reload:
-    description: Relire config.yml et messages.yml (/shcombat reload).
+    description: Relire config.yml, messages.yml et mecaniques.yml (/shcombat reload).
     default: op
   shcombat.bypass:
     description: Jamais mis en combat.

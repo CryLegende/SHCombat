@@ -6,7 +6,7 @@
 
 *Mode combat de l'arène (délai de combat, interdits, sanctions de la déconnexion en combat) et mécaniques de combat par monde.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale"> <img src="https://img.shields.io/badge/SkyHand-Lobby-3aa655?style=for-the-badge" alt="SkyHand Lobby">
+<img src="https://img.shields.io/badge/Paper-26.4-f2a900?style=for-the-badge" alt="Paper 26.4"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale"> <img src="https://img.shields.io/badge/SkyHand-Lobby-3aa655?style=for-the-badge" alt="SkyHand Lobby">
 
 </div>
 
@@ -37,7 +37,7 @@ Utilisé sur : **Opale · Lobby** (sur le lobby, seulement les mécaniques : auc
 
 ## Déconnexion en combat
 
-Le joueur qui se déconnecte en combat est tué en partant (il garde ou perd ses objets selon la règle `keepInventory` du monde) et gagne une faute. Ses adversaires en sont prévenus. La console lance alors les commandes de `deconnexion.commandes`, puis celles du palier qui correspond à son nombre de fautes (`deconnexion.paliers`) : un palier vaut à partir de son nombre de fautes et jusqu'au palier suivant, le dernier vaut pour toutes les fautes au-delà. Une expulsion ne compte pas (sauf avec `deconnexion.punir-expulsion`), un arrêt du serveur jamais.
+Le joueur qui se déconnecte en combat est tué en partant (il garde ou perd ses objets selon la règle `keepInventory` du monde) et gagne une faute. Ses adversaires en sont prévenus. La console lance alors les commandes de `deconnexion.commandes`, puis celles du palier qui correspond à son nombre de fautes (`deconnexion.paliers`) : un palier vaut à partir de son nombre de fautes et jusqu'au palier suivant, le dernier vaut pour toutes les fautes au-delà. Une expulsion ne compte pas (sauf avec `deconnexion.punir-expulsion`, ou si le client du joueur l'a provoquée lui-même par un paquet interdit), un arrêt du serveur jamais.
 
 Les fautes sont gardées dans `fautes.yml`, chacune avec sa date ; elle s'oublie après `deconnexion.oubli-jours` (30 jours, 0 : jamais) et les paliers comptent les fautes restantes. `/shcombat reset <joueur>` les remet à zéro.
 

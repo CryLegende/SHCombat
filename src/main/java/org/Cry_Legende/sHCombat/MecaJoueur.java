@@ -480,8 +480,4 @@ final class MecaJoueur implements Listener {
         this.soins.clear();
         this.derniersSoins.clear();
     }
-
-    static boolean joueur(Entity e) {
-        return e instanceof Player;
-    }
 }

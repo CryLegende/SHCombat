@@ -2,7 +2,7 @@ package org.Cry_Legende.sHCombat;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.potion.PotionEffectType;
@@ -12,9 +12,6 @@ import org.bukkit.potion.PotionEffectType;
  * Les composants de la barre d'action sont préparés au chargement : la tâche de chaque seconde n'analyse aucun texte.
  */
 final class Textes {
-
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
-            .character('&').hexColors().build();
 
     private final YamlConfiguration messages;
     /** Barre « en combat » pour 1 à durée secondes (indice = secondes). */
@@ -26,12 +23,12 @@ final class Textes {
         this.barres = new Component[dureeSecondes + 1];
         String modele = brut("barre.en-combat");
         for (int s = 1; s <= dureeSecondes; s++) {
-            this.barres[s] = modele.isEmpty() ? null : LEGACY.deserialize(modele
+            this.barres[s] = modele.isEmpty() ? null : Couleurs.composant(modele
                     .replace("{temps}", String.valueOf(s))
                     .replace("{secondes}", brut(s == 1 ? "barre.seconde" : "barre.secondes")));
         }
         String fin = brut("barre.fin");
-        this.barreFin = fin.isEmpty() ? null : LEGACY.deserialize(fin);
+        this.barreFin = fin.isEmpty() ? null : Couleurs.composant(fin);
     }
 
     /** Texte brut d'une clé, "" si vide. */
@@ -49,7 +46,7 @@ final class Textes {
         for (int i = 0; i + 1 < variables.length; i += 2) {
             texte = texte.replace(variables[i], variables[i + 1]);
         }
-        return LEGACY.deserialize(texte);
+        return Couleurs.composant(texte);
     }
 
     void envoyer(CommandSender destinataire, String cle, String... variables) {

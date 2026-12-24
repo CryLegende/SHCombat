@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCombat;
 
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -14,7 +15,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
-import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -57,19 +57,19 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
 
     @Override
     public void onEnable() {
-        declarerPermissions();
+        Socle.demarrer(this);
         YamlConfiguration config;
         YamlConfiguration messages;
         try {
             config = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().severe("config.yml invalide, valeurs du jar utilisées : " + e.getMessage());
+            getLogger().severe("config.yml invalide, valeurs du jar utilisées : " + raison(e));
             config = valeursDuJar("config.yml");
         }
         try {
             messages = FichierConfig.charger(this, "messages.yml");
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().severe("messages.yml invalide, textes du jar utilisés : " + e.getMessage());
+            getLogger().severe("messages.yml invalide, textes du jar utilisés : " + raison(e));
             messages = valeursDuJar("messages.yml");
         }
         appliquer(config, messages);
@@ -77,7 +77,7 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             this.mecaniques = Mecaniques.lire(FichierConfig.charger(this, "mecaniques.yml", "regles", "mondes"),
                     valeursDuJar("mecaniques.yml"), getLogger());
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().severe("mecaniques.yml invalide, aucune mécanique de combat : " + e.getMessage());
+            getLogger().severe("mecaniques.yml invalide, aucune mécanique de combat : " + raison(e));
             this.mecaniques = Mecaniques.ETEINT;
         }
 
@@ -272,14 +272,10 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
         getServer().getAsyncScheduler().runNow(this, tache -> cible.enregistrer());
     }
 
-    /** Un premier chargement à chaud n'enregistre pas les permissions de plugin.yml : elles le sont ici quand il en manque. */
-    private void declarerPermissions() {
-        PluginManager gestion = getServer().getPluginManager();
-        for (Permission permission : getPluginMeta().getPermissions()) {
-            if (gestion.getPermission(permission.getName()) == null) {
-                gestion.addPermission(permission);
-            }
-        }
+    /** Ce qui ne va pas dans un fichier, sans son nom : l'appelant l'a déjà écrit. */
+    private static String raison(Exception e) {
+        Throwable cause = e.getCause() instanceof InvalidConfigurationException ? e.getCause() : e;
+        return String.valueOf(cause.getMessage());
     }
 
     private YamlConfiguration valeursDuJar(String nom) {
@@ -341,7 +337,7 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             this.textes.envoyer(expediteur, "commande.recharge");
         } catch (IOException | InvalidConfigurationException e) {
             this.textes.envoyer(expediteur, "commande.recharge-erreur", "{fichier}", fichier,
-                    "{erreur}", String.valueOf(e.getMessage()));
+                    "{erreur}", raison(e));
         }
     }
 

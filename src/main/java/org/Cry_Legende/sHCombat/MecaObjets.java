@@ -3,7 +3,6 @@ package org.Cry_Legende.sHCombat;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -415,9 +414,5 @@ final class MecaObjets implements Listener {
     void vider() {
         this.pommes.clear();
         this.perles.clear();
-    }
-
-    static NamespacedKey cle(String nom) {
-        return NamespacedKey.fromString("shcombat:" + nom);
     }
 }
