@@ -16,6 +16,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.ArrayList;
@@ -30,6 +31,8 @@ final class EcouteCombat implements Listener {
     private final SHCombat plugin;
     /** Joueurs tués par la déconnexion en combat, le temps de leur événement de mort (message de mort). */
     private final Set<UUID> tuesEnPartant = ConcurrentHashMap.newKeySet();
+    /** Joueurs que le serveur vient d'expulser pour un paquet interdit, jusqu'à leur départ. */
+    private final Set<UUID> expulsesParLeurClient = ConcurrentHashMap.newKeySet();
 
     EcouteCombat(SHCombat plugin) {
         this.plugin = plugin;
@@ -159,6 +162,26 @@ final class EcouteCombat implements Listener {
 
     // ---- Sorties du combat ----
 
+    /**
+     * Le serveur expulse lui-même un client qui lui envoie un paquet impossible. Un client modifié le fait exprès : pour le
+     * combat, c'est une déconnexion comme une autre, pas une sanction du staff.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void expulsion(PlayerKickEvent event) {
+        if (parSonClient(event.getCause())) {
+            this.expulsesParLeurClient.add(event.getPlayer().getUniqueId());
+        }
+    }
+
+    /** Vrai pour une expulsion que seul le client du joueur a provoquée. */
+    static boolean parSonClient(PlayerKickEvent.Cause cause) {
+        return switch (cause) {
+            case INVALID_VEHICLE_MOVEMENT, INVALID_PLAYER_MOVEMENT, INVALID_ENTITY_ATTACKED, INVALID_PAYLOAD, INVALID_COOKIE, SPAM,
+                 ILLEGAL_ACTION, ILLEGAL_CHARACTERS, OUT_OF_ORDER_CHAT, TOO_MANY_PENDING_CHATS, SELF_INTERACTION, DUPLICATE_LOGIN -> true;
+            default -> false;
+        };
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void messageDeMort(PlayerDeathEvent event) {
         if (this.tuesEnPartant.contains(event.getPlayer().getUniqueId())) {
@@ -191,12 +214,13 @@ final class EcouteCombat implements Listener {
         this.plugin.rappels().oublier(id);
         this.plugin.combats().oublier(id);
         this.plugin.protections().retirer(id);
+        boolean parSonClient = this.expulsesParLeurClient.remove(id);
         Combat combat = this.plugin.combats().terminer(id, Combats.Fin.DECONNEXION);
         if (combat == null || this.plugin.getServer().isStopping()) {
             return;
         }
         Reglages reglages = this.plugin.reglages();
-        if (event.getReason() == PlayerQuitEvent.QuitReason.KICKED && !reglages.punirExpulsion) {
+        if (event.getReason() == PlayerQuitEvent.QuitReason.KICKED && !reglages.punirExpulsion && !parSonClient) {
             return;
         }
         boolean tue = reglages.tuer && !joueur.isDead();
