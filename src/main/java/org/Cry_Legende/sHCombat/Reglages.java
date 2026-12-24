@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCombat;
 
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;

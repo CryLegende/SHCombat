@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCombat;
 
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
