@@ -13,15 +13,14 @@ import org.bukkit.entity.FishHook;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.ThrownPotion;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerFishEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.BrewerInventory;
@@ -147,19 +146,16 @@ final class MecaObjets implements Listener {
 
     // ---- Potions ----
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void lancerPotion(PlayerInteractEvent e) {
-        Action action = e.getAction();
-        if (action != Action.RIGHT_CLICK_AIR && action != Action.RIGHT_CLICK_BLOCK) {
+    /** Seule la potion en vol est changée : celle qui reste en main (lancer refusé, clic sur un coffre) garde son nom et sa pile. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void lancerPotion(ProjectileLaunchEvent e) {
+        if (!(e.getEntity() instanceof ThrownPotion potion) || !(potion.getShooter() instanceof Player joueur)) {
             return;
         }
-        ItemStack objet = e.getItem();
-        if (objet == null || (objet.getType() != Material.SPLASH_POTION && objet.getType() != Material.LINGERING_POTION)) {
-            return;
-        }
-        Regles r = mec().regles(e.getPlayer());
-        if (r != null && r.potions) {
-            ajusterPotion(objet, true, r);
+        Regles r = mec().regles(joueur);
+        ItemStack objet = potion.getItem();
+        if (r != null && r.potions && ajusterPotion(objet, true, r)) {
+            potion.setItem(objet);
         }
     }
 
