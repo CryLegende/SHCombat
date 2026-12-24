@@ -2,6 +2,8 @@ package org.Cry_Legende.sHCombat;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.Cry_Legende.socle.Dons;
@@ -44,8 +46,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Ce qui tient au joueur : vitesse d'attaque (attribut posé à l'arrivée, au changement de monde et d'objet en main,
- * remis à 4 au départ et à l'arrêt : le fichier du joueur garde toujours la valeur du jeu), délai entre deux coups,
+ * Ce qui tient au joueur : vitesse d'attaque (attribut posé à l'arrivée, au changement de monde et d'objet en main, et
+ * vérifié à chaque coup ; remis à 4 au départ et à l'arrêt : le fichier du joueur garde toujours la valeur du jeu), délai entre deux coups,
  * régénération par la nourriture, main secondaire, et le retrait des lignes « OCM Damage: » laissées sur des outils.
  */
 final class MecaJoueur implements Listener {
@@ -176,6 +178,25 @@ final class MecaJoueur implements Listener {
             e.setCancelled(true);
             this.plugin.textes().envoyer(joueur, "mecaniques.main-secondaire");
         }
+    }
+
+    /** L'objet de la case tenue a changé sans changer de case : clic dans l'inventaire, objet ramassé, pile finie. */
+    @EventHandler
+    public void caseChangee(PlayerInventorySlotChangeEvent e) {
+        Player joueur = e.getPlayer();
+        if (e.getSlot() == joueur.getInventory().getHeldItemSlot()) {
+            vitesseAttaque(joueur, mec().regles(joueur), e.getNewItemStack());
+        }
+    }
+
+    /**
+     * Juste avant le calcul du coup : la vitesse est celle de l'objet vraiment en main. Une masse glissée dans la case tenue
+     * dans le même tick frapperait sinon à pleine force à chaque clic, avec la vitesse de l'objet d'avant.
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void avantCoup(PrePlayerAttackEntityEvent e) {
+        Player joueur = e.getPlayer();
+        vitesseAttaque(joueur, mec().regles(joueur), joueur.getInventory().getItemInMainHand());
     }
 
     private void vitesseAttaque(Player joueur, Regles r, ItemStack enMain) {

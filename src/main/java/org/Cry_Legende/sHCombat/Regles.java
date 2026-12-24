@@ -312,7 +312,7 @@ final class Regles {
         } catch (RuntimeException e) {
             bonus = 0.0;
         }
-        return voulue + bonus <= 0.0 ? voulue - bonus : voulue;
+        return voulue - bonus;
     }
 
     private static Set<Material> materiaux(List<String> noms, Logger log, String ou) {
