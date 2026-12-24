@@ -10,10 +10,17 @@ class EcouteCombatTest {
 
     @Test
     void unPaquetInterditNeSauvePasDuCombat() {
-        assertTrue(EcouteCombat.parSonClient(Cause.ILLEGAL_ACTION));
-        assertTrue(EcouteCombat.parSonClient(Cause.INVALID_PLAYER_MOVEMENT));
         assertTrue(EcouteCombat.parSonClient(Cause.SELF_INTERACTION));
+        assertTrue(EcouteCombat.parSonClient(Cause.ILLEGAL_CHARACTERS));
         assertTrue(EcouteCombat.parSonClient(Cause.DUPLICATE_LOGIN));
+    }
+
+    /** Client 1.21.3 (deux positions dans un tick), touche « jeter » gardée pendant un gel de la connexion, commande répétée. */
+    @Test
+    void unJoueurHonneteExpulseParLeServeurNEstPasPuni() {
+        for (Cause cause : new Cause[]{Cause.INVALID_PLAYER_MOVEMENT, Cause.INVALID_VEHICLE_MOVEMENT, Cause.ILLEGAL_ACTION, Cause.SPAM}) {
+            assertFalse(EcouteCombat.parSonClient(cause), cause.name());
+        }
     }
 
     @Test

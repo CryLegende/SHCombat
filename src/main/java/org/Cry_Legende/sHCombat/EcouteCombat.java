@@ -31,7 +31,7 @@ final class EcouteCombat implements Listener {
     private final SHCombat plugin;
     /** Joueurs tués par la déconnexion en combat, le temps de leur événement de mort (message de mort). */
     private final Set<UUID> tuesEnPartant = ConcurrentHashMap.newKeySet();
-    /** Joueurs que le serveur vient d'expulser pour un paquet interdit, jusqu'à leur départ. */
+    /** Joueurs que le serveur vient d'expulser pour un paquet qu'un client normal n'envoie jamais, jusqu'à leur départ. */
     private final Set<UUID> expulsesParLeurClient = ConcurrentHashMap.newKeySet();
 
     EcouteCombat(SHCombat plugin) {
@@ -163,8 +163,8 @@ final class EcouteCombat implements Listener {
     // ---- Sorties du combat ----
 
     /**
-     * Le serveur expulse lui-même un client qui lui envoie un paquet impossible. Un client modifié le fait exprès : pour le
-     * combat, c'est une déconnexion comme une autre, pas une sanction du staff.
+     * Le serveur expulse lui-même un client qui lui envoie un paquet qu'aucun client normal n'envoie (un coup porté à soi-même, un
+     * caractère interdit). Un client modifié le fait exprès : pour le combat, c'est une déconnexion comme une autre.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void expulsion(PlayerKickEvent event) {
@@ -173,11 +173,15 @@ final class EcouteCombat implements Listener {
         }
     }
 
-    /** Vrai pour une expulsion que seul le client du joueur a provoquée. */
+    /**
+     * Vrai pour une expulsion que seul un client modifié, ou une seconde connexion du même compte, peut provoquer. Un déplacement
+     * refusé, des objets jetés trop vite ou des messages trop rapprochés arrivent aussi à un joueur honnête (ancienne version
+     * traduite, connexion qui se débloque d'un coup) : il n'est ni tué ni sanctionné.
+     */
     static boolean parSonClient(PlayerKickEvent.Cause cause) {
         return switch (cause) {
-            case INVALID_VEHICLE_MOVEMENT, INVALID_PLAYER_MOVEMENT, INVALID_ENTITY_ATTACKED, INVALID_PAYLOAD, INVALID_COOKIE, SPAM,
-                 ILLEGAL_ACTION, ILLEGAL_CHARACTERS, OUT_OF_ORDER_CHAT, TOO_MANY_PENDING_CHATS, SELF_INTERACTION, DUPLICATE_LOGIN -> true;
+            case INVALID_ENTITY_ATTACKED, INVALID_PAYLOAD, INVALID_COOKIE, ILLEGAL_CHARACTERS, TOO_MANY_PENDING_CHATS,
+                 SELF_INTERACTION, DUPLICATE_LOGIN -> true;
             default -> false;
         };
     }

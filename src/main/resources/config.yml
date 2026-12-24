@@ -105,8 +105,9 @@ deconnexion:
   oubli-jours: 30
   # Le joueur est tué en partant. Il garde ou perd ses objets selon les règles du monde (règle keepInventory).
   tuer: true
-  # Une expulsion (/kick, sanction) compte aussi comme une déconnexion en combat. Un arrêt du serveur ne compte jamais ;
-  # une expulsion que le client du joueur a provoquée lui-même (paquet interdit) compte toujours.
+  # Une expulsion (/kick, sanction, déplacement refusé, spam) compte aussi comme une déconnexion en combat. Un arrêt du
+  # serveur ne compte jamais ; une expulsion que seul un client modifié peut provoquer (il se frappe lui-même, envoie un
+  # caractère interdit) compte toujours.
   punir-expulsion: false
   # Commandes lancées par la console à chaque déconnexion en combat, avant celles du palier.
   # {joueur} : pseudo, {fautes} : nombre de fautes avec celle-ci, {adversaire} : dernier adversaire.

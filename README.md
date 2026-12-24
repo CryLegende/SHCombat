@@ -37,7 +37,7 @@ Utilisé sur : **Opale · Lobby** (sur le lobby, seulement les mécaniques : auc
 
 ## Déconnexion en combat
 
-Le joueur qui se déconnecte en combat est tué en partant (il garde ou perd ses objets selon la règle `keepInventory` du monde) et gagne une faute. Ses adversaires en sont prévenus. La console lance alors les commandes de `deconnexion.commandes`, puis celles du palier qui correspond à son nombre de fautes (`deconnexion.paliers`) : un palier vaut à partir de son nombre de fautes et jusqu'au palier suivant, le dernier vaut pour toutes les fautes au-delà. Une expulsion ne compte pas (sauf avec `deconnexion.punir-expulsion`, ou si le client du joueur l'a provoquée lui-même par un paquet interdit), un arrêt du serveur jamais.
+Le joueur qui se déconnecte en combat est tué en partant (il garde ou perd ses objets selon la règle `keepInventory` du monde) et gagne une faute. Ses adversaires en sont prévenus. La console lance alors les commandes de `deconnexion.commandes`, puis celles du palier qui correspond à son nombre de fautes (`deconnexion.paliers`) : un palier vaut à partir de son nombre de fautes et jusqu'au palier suivant, le dernier vaut pour toutes les fautes au-delà. Une expulsion ne compte pas, qu'elle vienne du staff ou du serveur (déplacement refusé, objets jetés trop vite, spam : cela arrive aussi à un joueur honnête), sauf avec `deconnexion.punir-expulsion` ou si seul un client modifié peut l'avoir provoquée (il se frappe lui-même, envoie un caractère interdit). Un arrêt du serveur ne compte jamais.
 
 Les fautes sont gardées dans `fautes.yml`, chacune avec sa date ; elle s'oublie après `deconnexion.oubli-jours` (30 jours, 0 : jamais) et les paliers comptent les fautes restantes. `/shcombat reset <joueur>` les remet à zéro.
 
