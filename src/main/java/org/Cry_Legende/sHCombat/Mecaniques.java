@@ -45,11 +45,39 @@ final class Mecaniques {
         this.unSonCoupe = actif && sons;
     }
 
-    static Mecaniques lire(YamlConfiguration config, Logger log) {
+    /** Sections d'un jeu de règles dont le staff choisit lui-même les clés (objets, potions, effets, projectiles). */
+    private static final List<String> LIBRES = List.of("vitesse-attaque.par-objet", "degats-outils.degats", "projectiles.degats",
+            "pommes-dorees.effets", "pommes-dorees.effets-enchantee", "potions.durees-bues", "potions.durees-jetees");
+
+    /**
+     * Options des jeux de règles que le plugin ne lit pas. Le nom d'un jeu est libre, pas ses options : une faute de frappe
+     * laisserait sinon la mécanique éteinte sans rien dire.
+     *
+     * @param complet un jeu de règles où chaque option est écrite (celui du jar)
+     */
+    static List<String> inconnues(ConfigurationSection regles, ConfigurationSection complet) {
+        List<String> inconnues = new ArrayList<>();
+        for (String nom : regles.getKeys(false)) {
+            ConfigurationSection jeu = regles.getConfigurationSection(nom);
+            for (String option : jeu == null ? Set.<String>of() : jeu.getKeys(true)) {
+                if (!option.equals("base") && !complet.contains(option) && LIBRES.stream().noneMatch(s -> option.startsWith(s + "."))) {
+                    inconnues.add(nom + "." + option);
+                }
+            }
+        }
+        return inconnues;
+    }
+
+    /** @param jar mecaniques.yml tel que livré */
+    static Mecaniques lire(YamlConfiguration config, YamlConfiguration jar, Logger log) {
         if (!config.getBoolean("actif", true)) {
             return ETEINT;
         }
         ConfigurationSection regles = config.getConfigurationSection("regles");
+        ConfigurationSection complet = jar.getConfigurationSection("regles.ancien-combat");
+        if (regles != null && complet != null) {
+            inconnues(regles, complet).forEach(o -> log.warning("mecaniques.yml : l'option « regles." + o + " » n'existe pas, elle est ignorée."));
+        }
         Map<String, Regles> lues = new HashMap<>();
         if (regles != null) {
             for (String nom : regles.getKeys(false)) {

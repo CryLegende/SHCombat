@@ -74,7 +74,8 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
         }
         appliquer(config, messages);
         try {
-            this.mecaniques = Mecaniques.lire(FichierConfig.charger(this, "mecaniques.yml", "regles", "mondes"), getLogger());
+            this.mecaniques = Mecaniques.lire(FichierConfig.charger(this, "mecaniques.yml", "regles", "mondes"),
+                    valeursDuJar("mecaniques.yml"), getLogger());
         } catch (IOException | InvalidConfigurationException e) {
             getLogger().severe("mecaniques.yml invalide, aucune mécanique de combat : " + e.getMessage());
             this.mecaniques = Mecaniques.ETEINT;
@@ -335,7 +336,7 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             fichier = "mecaniques.yml";
             YamlConfiguration meca = FichierConfig.charger(this, "mecaniques.yml", "regles", "mondes");
             appliquer(config, messages);
-            this.mecaniques = Mecaniques.lire(meca, getLogger());
+            this.mecaniques = Mecaniques.lire(meca, valeursDuJar("mecaniques.yml"), getLogger());
             appliquerMecaniques();
             this.textes.envoyer(expediteur, "commande.recharge");
         } catch (IOException | InvalidConfigurationException e) {
