@@ -35,6 +35,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -221,6 +222,20 @@ final class MecaJoueur implements Listener {
         Regles r = mec().regles(e.getEntity());
         if (r != null && r.delai) {
             e.getEntity().setMaximumNoDamageTicks(r.delaiMonstres);
+        }
+    }
+
+    /** Une créature relue avec son chunk a retrouvé le délai du jeu : il n'est pas enregistré avec elle. */
+    @EventHandler
+    public void chargement(EntitiesLoadEvent e) {
+        Regles r = mec().regles(e.getWorld());
+        if (r == null || !r.delai) {
+            return;
+        }
+        for (Entity entite : e.getEntities()) {
+            if (entite instanceof LivingEntity vivant && !(vivant instanceof Player)) {
+                vivant.setMaximumNoDamageTicks(r.delaiMonstres);
+            }
         }
     }
 
