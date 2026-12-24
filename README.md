@@ -74,6 +74,7 @@ La vitesse d'attaque et le délai entre deux coups sont remis aux valeurs du jeu
 |---|---|
 | `%shcombat_en_combat%` | `oui` en combat, `non` sinon. |
 | `%shcombat_temps%` | Secondes de combat restantes (`0` hors combat). |
+| `%shcombat_adversaire%` | Pseudo du dernier adversaire (vide hors combat). |
 
 Exemple d'étiquette au-dessus du joueur (ChangeOutput) : `%changeoutput_equals_input:{shcombat_en_combat}_matcher:oui_ifmatch:En combat_else:{player_name}%`.
 

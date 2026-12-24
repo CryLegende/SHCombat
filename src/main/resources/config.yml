@@ -27,6 +27,7 @@
 # Placeholders (avec PlaceholderAPI) :
 #   %shcombat_en_combat%       oui en combat, non sinon.
 #   %shcombat_temps%           Secondes de combat restantes (0 hors combat).
+#   %shcombat_adversaire%      Pseudo du dernier adversaire (vide hors combat).
 #
 # Les mécaniques de combat (règles d'avant la 1.9, monde par monde) sont dans mecaniques.yml.
 # Les textes sont dans messages.yml. Les fautes de chaque joueur sont dans fautes.yml, écrit par le plugin : ne pas le

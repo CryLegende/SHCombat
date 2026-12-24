@@ -4,8 +4,9 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 
 /**
- * %shcombat_en_combat% (oui / non) et %shcombat_temps% (secondes restantes, 0 hors combat). Lecture seule de la table
- * des combats : sans risque depuis n'importe quel fil. Classe chargée seulement si PlaceholderAPI est présent.
+ * %shcombat_en_combat% (oui / non), %shcombat_temps% (secondes restantes, 0 hors combat) et %shcombat_adversaire% (dernier
+ * adversaire, vide hors combat). Lecture seule de la table des combats : sans risque depuis n'importe quel fil. Classe chargée
+ * seulement si PlaceholderAPI est présent.
  */
 final class Placeholders extends PlaceholderExpansion {
 
@@ -44,6 +45,7 @@ final class Placeholders extends PlaceholderExpansion {
         return switch (demande) {
             case "en_combat" -> combat != null ? "oui" : "non";
             case "temps" -> String.valueOf(combat == null ? 0 : combat.secondesRestantes(System.nanoTime()));
+            case "adversaire" -> combat == null || combat.dernierAdversaire == null ? "" : combat.dernierAdversaire;
             default -> null;
         };
     }
