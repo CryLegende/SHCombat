@@ -51,6 +51,7 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
     private MecaRecul mecaRecul;
     private MecaJoueur mecaJoueur;
     private MecaObjets mecaObjets;
+    private MecaRetrait mecaRetrait;
     private MecaSons mecaSons;
     private MecaBlocage mecaBlocage;
     private NamespacedKey recettePomme;
@@ -105,11 +106,13 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
         this.mecaJoueur = new MecaJoueur(this);
         this.mecaObjets = new MecaObjets(this);
         this.mecaBlocage = new MecaBlocage(this);
+        this.mecaRetrait = new MecaRetrait(this);
         gestion.registerEvents(this.mecaDegats, this);
         gestion.registerEvents(this.mecaBlocage, this);
         gestion.registerEvents(this.mecaRecul, this);
         gestion.registerEvents(this.mecaJoueur, this);
         gestion.registerEvents(this.mecaObjets, this);
+        gestion.registerEvents(this.mecaRetrait, this);
         appliquerMecaniques();
         PluginCommand commande = getCommand("shcombat");
         if (commande != null) {
@@ -185,6 +188,7 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
      */
     private void appliquerMecaniques() {
         this.mecaJoueur.appliquerPartout();
+        this.mecaRetrait.appliquerPartout();
         Mecaniques mec = this.mecaniques;
         if (mec.unSonCoupe && getServer().getPluginManager().isPluginEnabled("packetevents")) {
             if (this.mecaSons == null) {
@@ -206,6 +210,11 @@ public final class SHCombat extends JavaPlugin implements TabExecutor {
             }
         }
         recettePomme(mec.pommeEnchanteeFabriquee());
+    }
+
+    /** Bouclier prêté par le blocage à l'épée : jamais retiré comme un objet interdit. */
+    boolean blocageTemporaire(ItemStack objet) {
+        return this.mecaBlocage.temporaire(objet);
     }
 
     private void recettePomme(boolean voulue) {

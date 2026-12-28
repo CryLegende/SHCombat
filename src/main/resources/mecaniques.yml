@@ -296,9 +296,12 @@ regles:
         - entity.player.attack.knockback
         - entity.player.attack.crit
         - entity.player.attack.weak
-    # Objets qui ne se fabriquent pas.
+    # Objets que les joueurs ne peuvent plus obtenir : ni à l'établi, ni au fabricateur, ni chez un villageois.
     fabrication:
       actif: false
+      # true : ceux que les joueurs ont déjà leur sont repris aussi, à la connexion, à l'ouverture d'un coffre ou au clic
+      # (jamais en créatif). Chacun est noté dans objets-retires.txt, prêt à être rendu par /minecraft:give.
+      retirer: false
       interdits:
         - shield
     # Blocage à l'épée : clic droit avec une épée = bouclier temporaire levé dans la main secondaire (rendu quand le

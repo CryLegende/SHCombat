@@ -5,6 +5,7 @@ import net.kyori.adventure.text.TextReplacementConfig;
 import org.Cry_Legende.socle.Couleurs;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
 /**
@@ -66,6 +67,17 @@ final class Textes {
                 .matchLiteral("{effet}")
                 .replacement(trouve -> Component.translatable(effet.translationKey()).style(trouve.build().style()))
                 .build()));
+    }
+
+    /** Envoie un texte où {objet} devient le nom de l'objet, traduit par le jeu du joueur, dans le style du texte. */
+    void envoyerObjet(CommandSender destinataire, String cle, ItemStack objet) {
+        Component texte = composant(cle);
+        if (texte != null) {
+            destinataire.sendMessage(texte.replaceText(TextReplacementConfig.builder()
+                    .matchLiteral("{objet}")
+                    .replacement(trouve -> Component.translatable(objet.getType().translationKey()).style(trouve.build().style()))
+                    .build()));
+        }
     }
 
     /** Barre d'action pour {@code secondes} restantes, ou null si elle est vide. */

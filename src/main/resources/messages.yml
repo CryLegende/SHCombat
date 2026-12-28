@@ -80,5 +80,8 @@ mecaniques:
   pomme-enchantee-delai: "&7&l« &c&lSH &8&l» &7Attendez &c{secondes}s &7avant de manger une autre pomme dorée enchantée."
   # Objet refusé dans la main secondaire
   main-secondaire: ""
-  # Fabrication interdite
-  fabrication: ""
+  # Objets de la liste « fabrication » de mecaniques.yml. {objet} : son nom, dans la langue du joueur
+  # Refusé à l'établi ou chez un villageois
+  fabrication: "&7&l« &c&lSH &8&l» &c{objet} &8• &7cet objet ne peut plus être obtenu pour le moment."
+  # Repris à un joueur qui l'avait déjà (fabrication.retirer)
+  retrait: "&7&l« &6&lSH &8&l» &6{objet} &8• &7cet objet est retiré du jeu pour le moment."

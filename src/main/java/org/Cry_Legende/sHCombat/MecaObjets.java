@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCombat;
 
+import io.papermc.paper.event.player.PlayerPurchaseEvent;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -16,7 +17,9 @@ import org.bukkit.entity.ThrownPotion;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerFishEvent;
@@ -42,7 +45,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Objets : pommes dorées (délai, effets d'avant), durée des potions bues et jetées, fruit de chorus (faim), perles
- * sans délai du jeu (délai du serveur à la place), alambic toujours plein de poudre, fabrications interdites, canne à
+ * sans délai du jeu (délai du serveur à la place), alambic toujours plein de poudre, objets interdits, canne à
  * pêche lancée comme avant.
  */
 final class MecaObjets implements Listener {
@@ -59,6 +62,8 @@ final class MecaObjets implements Listener {
     private final Map<UUID, long[]> pommes = new ConcurrentHashMap<>();
     /** Dernière perle lancée, en secondes. */
     private final Map<UUID, Long> perles = new ConcurrentHashMap<>();
+    /** Dernier refus d'un objet interdit, en millisecondes. */
+    private final Map<UUID, Long> refus = new ConcurrentHashMap<>();
     /** La perle lancée par le module lui-même ne repasse pas par ici. */
     private final ThreadLocal<Boolean> lancement = ThreadLocal.withInitial(() -> false);
 
@@ -326,7 +331,7 @@ final class MecaObjets implements Listener {
         }
     }
 
-    // ---- Fabrications interdites ----
+    // ---- Objets interdits : établi, fabricateur, villageois ----
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void fabrication(PrepareItemCraftEvent e) {
@@ -334,17 +339,68 @@ final class MecaObjets implements Listener {
         if (joueurs.isEmpty()) {
             return;
         }
-        Regles r = mec().regles(joueurs.get(0));
-        if (r == null || !r.fabrication) {
-            return;
-        }
         CraftingInventory inv = e.getInventory();
         ItemStack resultat = inv.getResult();
-        if (resultat != null && r.fabricationInterdite(resultat.getType())) {
-            inv.setResult(null);
-            for (HumanEntity j : joueurs) {
-                this.plugin.textes().envoyer(j, "mecaniques.fabrication");
+        if (!interdit(joueurs.get(0).getWorld(), resultat) || dejaPossede(resultat, inv.getMatrix())) {
+            return;
+        }
+        inv.setResult(null);
+        for (HumanEntity j : joueurs) {
+            refus(j, resultat);
+        }
+    }
+
+    /** Le fabricateur (crafter) ne passe pas par l'établi : personne devant, rien à dire, il garde ses ingrédients. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void fabricateur(CrafterCraftEvent e) {
+        if (interdit(e.getBlock().getWorld(), e.getResult())) {
+            e.setCancelled(true);
+        }
+    }
+
+    /** Un villageois n'apprend plus à vendre l'objet. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void offreApprise(VillagerAcquireTradeEvent e) {
+        if (interdit(e.getEntity().getWorld(), e.getRecipe().getResult())) {
+            e.setCancelled(true);
+        }
+    }
+
+    /** Celui qui le vendait déjà ne le donne plus. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void achat(PlayerPurchaseEvent e) {
+        if (interdit(e.getPlayer().getWorld(), e.getTrade().getResult())) {
+            e.setCancelled(true);
+            refus(e.getPlayer(), e.getTrade().getResult());
+        }
+    }
+
+    private boolean interdit(World monde, ItemStack objet) {
+        if (objet == null) {
+            return false;
+        }
+        Regles r = mec().regles(monde);
+        return r != null && r.fabrication && r.fabricationInterdite(objet.getType());
+    }
+
+    /** Décorer ou réparer un objet qu'on a déjà n'en donne pas un de plus. */
+    static boolean dejaPossede(ItemStack resultat, ItemStack[] grille) {
+        int avant = 0;
+        for (ItemStack objet : grille) {
+            if (objet != null && objet.getType() == resultat.getType()) {
+                avant++;
             }
+        }
+        return avant >= resultat.getAmount();
+    }
+
+    /** La grille se relit à chaque objet posé : une ligne toutes les cinq secondes au plus. */
+    private void refus(HumanEntity joueur, ItemStack objet) {
+        long maintenant = System.currentTimeMillis();
+        Long dernier = this.refus.get(joueur.getUniqueId());
+        if (dernier == null || maintenant - dernier >= 5000) {
+            this.refus.put(joueur.getUniqueId(), maintenant);
+            this.plugin.textes().envoyerObjet(joueur, "mecaniques.fabrication", objet);
         }
     }
 
@@ -409,10 +465,12 @@ final class MecaObjets implements Listener {
     void oublier(UUID id) {
         this.pommes.remove(id);
         this.perles.remove(id);
+        this.refus.remove(id);
     }
 
     void vider() {
         this.pommes.clear();
         this.perles.clear();
+        this.refus.clear();
     }
 }

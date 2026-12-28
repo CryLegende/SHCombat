@@ -62,7 +62,7 @@ Les fautes sont gardées dans `fautes.yml`, chacune avec sa date ; elle s'oublie
 | `recul` | Recul d'un joueur frappé (coups et flèches), bonus de sprint et de Recul, résistance au recul retirée ou gardée. |
 | `canne-a-peche`, `projectiles` | Lancer et gravité de l'hameçon ; boules de neige, œufs et perles qui touchent (pour le recul). |
 | `pommes-dorees` | Délai, effets d'avant, recette de la pomme enchantée. |
-| `main-secondaire`, `fabrication` | Objets refusés dans la main secondaire ; objets qui ne se fabriquent pas. |
+| `main-secondaire`, `fabrication` | Objets refusés dans la main secondaire ; objets que les joueurs ne peuvent plus obtenir (établi, fabricateur, villageois), et repris à ceux qui en ont si `retirer` est à `true` (liste dans `objets-retires.txt`). |
 | `alambic`, `perles`, `chorus` | Alambic rempli de poudre à l'ouverture ; perles sans délai du jeu (délai du serveur) ; faim, saturation et téléportation du fruit de chorus. |
 | `balayage`, `sons-attaque`, `blocage-epee` | Balayage de l'épée coupé ; sons de coup coupés (avec packetevents) ; blocage à l'épée par un bouclier temporaire. |
 

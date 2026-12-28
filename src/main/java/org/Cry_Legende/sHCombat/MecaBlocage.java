@@ -164,7 +164,7 @@ final class MecaBlocage implements Listener {
         return b;
     }
 
-    private boolean temporaire(ItemStack objet) {
+    boolean temporaire(ItemStack objet) {
         return objet != null && objet.getType() == Material.SHIELD
                 && objet.getPersistentDataContainer().has(this.marque, PersistentDataType.BYTE);
     }

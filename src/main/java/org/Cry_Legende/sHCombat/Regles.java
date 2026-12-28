@@ -125,6 +125,7 @@ final class Regles {
     final Set<String> sons;
 
     final boolean fabrication;
+    final boolean fabricationRetirer;
     private final Set<Material> fabricationInterdits;
 
     final boolean blocage;
@@ -292,6 +293,7 @@ final class Regles {
         this.sons = Set.copyOf(s);
 
         this.fabrication = c.getBoolean("fabrication.actif", false);
+        this.fabricationRetirer = c.getBoolean("fabrication.retirer", false);
         this.fabricationInterdits = materiaux(c.getStringList("fabrication.interdits"), log, ou + "fabrication.interdits");
 
         this.blocage = c.getBoolean("blocage-epee.actif", false);
