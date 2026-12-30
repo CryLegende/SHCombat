@@ -6,6 +6,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.potion.PotionEffectType;
 
+import java.net.InetSocketAddress;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +46,8 @@ final class Reglages {
 
     final boolean tuer;
     final boolean punirExpulsion;
+    /** Adresse du proxy vue de ce serveur, ou {@code null}. */
+    final InetSocketAddress proxy;
     final List<String> commandesDeconnexion;
     final Bareme bareme;
 
@@ -103,6 +106,11 @@ final class Reglages {
 
         this.tuer = config.getBoolean("deconnexion.tuer");
         this.punirExpulsion = config.getBoolean("deconnexion.punir-expulsion");
+        String proxy = config.getString("deconnexion.proxy", "").trim();
+        this.proxy = adresse(proxy);
+        if (this.proxy == null && !proxy.isEmpty()) {
+            log.warning("config.yml, deconnexion.proxy : « " + proxy + " » n'est pas une adresse et un port (127.0.0.1:25565), ignoré.");
+        }
         this.commandesDeconnexion = List.copyOf(config.getStringList("deconnexion.commandes"));
         List<String> erreurs = new java.util.ArrayList<>();
         this.bareme = Bareme.lire(config.getMapList("deconnexion.paliers"), erreurs);
@@ -113,5 +121,15 @@ final class Reglages {
 
     boolean mondeDeCombat(String monde) {
         return this.mondes.contains(monde);
+    }
+
+    /** « 127.0.0.1:25565 » ; {@code null} si ce n'est pas une adresse et un port. */
+    static InetSocketAddress adresse(String texte) {
+        int deux = texte.lastIndexOf(':');
+        try {
+            return deux <= 0 ? null : new InetSocketAddress(texte.substring(0, deux), Integer.parseInt(texte.substring(deux + 1)));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }

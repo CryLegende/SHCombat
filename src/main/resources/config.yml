@@ -110,6 +110,9 @@ deconnexion:
   # serveur ne compte jamais ; une expulsion que seul un client modifié peut provoquer (il se frappe lui-même, envoie un
   # caractère interdit) compte toujours.
   punir-expulsion: false
+  # Adresse du proxy vue de ce serveur, par exemple 127.0.0.1:25565. Quand le proxy ne répond plus au moment du départ, c'est lui qui
+  # s'arrête : le joueur n'est ni tué ni puni. Vide : pas de contrôle, un arrêt du proxy en combat compte comme une fuite.
+  proxy: ''
   # Commandes lancées par la console à chaque déconnexion en combat, avant celles du palier.
   # {joueur} : pseudo, {fautes} : nombre de fautes avec celle-ci, {adversaire} : dernier adversaire.
   commandes:

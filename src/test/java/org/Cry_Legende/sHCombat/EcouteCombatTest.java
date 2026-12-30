@@ -3,10 +3,30 @@ package org.Cry_Legende.sHCombat;
 import org.bukkit.event.player.PlayerKickEvent.Cause;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EcouteCombatTest {
+
+    @Test
+    void unProxyQuiSArreteNEstPasUneFuite() throws IOException {
+        InetSocketAddress adresse;
+        try (ServerSocket proxy = new ServerSocket(0, 5, InetAddress.getLoopbackAddress())) {
+            adresse = Reglages.adresse("127.0.0.1:" + proxy.getLocalPort());
+            assertFalse(EcouteCombat.proxyArrete(adresse), "le proxy est là : le joueur a fui");
+        }
+        assertTrue(EcouteCombat.proxyArrete(adresse), "le proxy a fermé son port");
+        assertFalse(EcouteCombat.proxyArrete(null), "pas de contrôle demandé");
+        for (String faux : new String[]{"", "127.0.0.1", ":25565", "127.0.0.1:port", "127.0.0.1:99999"}) {
+            assertNull(Reglages.adresse(faux), faux);
+        }
+    }
 
     @Test
     void unPaquetInterditNeSauvePasDuCombat() {

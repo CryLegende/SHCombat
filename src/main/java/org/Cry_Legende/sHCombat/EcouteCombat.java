@@ -19,6 +19,9 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -208,6 +211,24 @@ final class EcouteCombat implements Listener {
     }
 
     /**
+     * Le proxy ferme son port avant de couper ses joueurs : s'il ne répond plus, c'est lui qui s'arrête, et le joueur ne fuit pas. Sur la
+     * même machine, la réponse vient en moins d'un dixième de milliseconde.
+     *
+     * @param adresse adresse du proxy vue de ce serveur, ou {@code null} : pas de contrôle
+     */
+    static boolean proxyArrete(InetSocketAddress adresse) {
+        if (adresse == null) {
+            return false;
+        }
+        try (Socket essai = new Socket()) {
+            essai.connect(adresse, 50);
+            return false;
+        } catch (IOException e) {
+            return true;
+        }
+    }
+
+    /**
      * Déconnexion. En combat, le joueur est tué avant que les autres plugins n'enregistrent ses données (LOWEST) : ce
      * qu'ils enregistrent est l'état d'après la mort.
      */
@@ -225,6 +246,10 @@ final class EcouteCombat implements Listener {
         }
         Reglages reglages = this.plugin.reglages();
         if (event.getReason() == PlayerQuitEvent.QuitReason.KICKED && !reglages.punirExpulsion && !parSonClient) {
+            return;
+        }
+        if (!parSonClient && proxyArrete(reglages.proxy)) {
+            this.plugin.getLogger().info(joueur.getName() + " est parti en combat parce que le proxy s'arrête : rien n'est compté.");
             return;
         }
         boolean tue = reglages.tuer && !joueur.isDead();
